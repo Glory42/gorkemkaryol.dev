@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import { TerminalButton } from "@/components/ui/TerminalTabs";
-import type { GamePhase } from "@/features/playground/useCanvasGame";
+import type { GamePhase } from "@/features/playground/game-session";
 
-// The play area plus the dark overlay shown whenever the game isn't running.
 export function GameShell({
   phase,
   overlay,
@@ -24,7 +23,6 @@ export function GameShell({
   );
 }
 
-// Idle / game-over panel; `children` sit above the button, omit `onStart` to bring your own.
 export function GameOverlay({
   phase,
   title,
@@ -50,14 +48,15 @@ export function GameOverlay({
       )}
       {children}
       {onStart && (
-        <TerminalButton onClick={onStart}>{phase === "over" ? "RESTART" : "START"}</TerminalButton>
+        <TerminalButton onClick={() => onStart()}>
+          {phase === "over" ? "RESTART" : "START"}
+        </TerminalButton>
       )}
       <p className="mono text-center text-[11px] leading-[1.8] text-fg-4">{hint}</p>
     </>
   );
 }
 
-/** The running score under the play area, once a first run has started. */
 export function ScoreLine({ phase, score }: { phase: GamePhase; score: number }) {
   if (phase === "idle") return null;
   return <p className="mono text-[11px] text-accent/[0.6]">score — {score}</p>;

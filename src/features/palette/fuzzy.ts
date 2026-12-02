@@ -1,8 +1,5 @@
-// fzf-flavoured subsequence match: contiguous runs and word starts score higher, gaps cost.
-
 export interface FuzzyMatch {
   score: number;
-  /** Indices into the text of each matched query character. */
   positions: number[];
 }
 
@@ -12,7 +9,6 @@ function isWordStart(text: string, i: number): boolean {
   return i === 0 || BOUNDARY.test(text[i - 1]);
 }
 
-// Greedy match starting the first query char at `start`; null if it runs out.
 function matchFrom(query: string, lower: string, text: string, start: number): FuzzyMatch | null {
   const positions: number[] = [];
   let score = 0;
@@ -42,10 +38,9 @@ export function fuzzyMatch(rawQuery: string, text: string): FuzzyMatch | null {
   const lower = text.toLowerCase();
   let best: FuzzyMatch | null = null;
 
-  // Try every place the first char occurs and keep the best-scoring run.
   for (let i = lower.indexOf(query[0]); i !== -1; i = lower.indexOf(query[0], i + 1)) {
     const match = matchFrom(query, lower, text, i);
-    if (!match) break; // later starts can only find fewer chars
+    if (!match) break;
     if (!best || match.score > best.score) best = match;
   }
 
@@ -56,7 +51,6 @@ export interface Ranked<T> extends FuzzyMatch {
   item: T;
 }
 
-/** Matching items, best first (ties: shorter text, then original order). */
 export function rankByQuery<T>(
   items: readonly T[],
   query: string,

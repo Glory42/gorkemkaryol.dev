@@ -1,11 +1,8 @@
-// The seam under `fetch` and `caches`: Workers globals in prod, in-memory fakes in tests.
-
 export interface HttpPort {
   fetch(url: string, init?: RequestInit): Promise<Response>;
 }
 
 export interface CachePort {
-  /** Resolves to the stored value, or `undefined` on miss / expiry. */
   get<T>(key: string): Promise<T | undefined>;
   set<T>(key: string, value: T, ttlSeconds: number): Promise<void>;
 }
@@ -59,17 +56,14 @@ export function workersRuntime(): RuntimePort {
 }
 
 export interface CannedResponse {
-  /** Substring match against the request URL. */
   url: string;
   status?: number;
-  /** Serialised as the response body. A string is sent verbatim. */
   body: unknown;
   headers?: Record<string, string>;
 }
 
 export interface InMemoryRuntimeOptions {
   responses?: CannedResponse[];
-  /** Records every URL the code under test fetched, in order. */
   calls?: string[];
   now?: () => number;
 }

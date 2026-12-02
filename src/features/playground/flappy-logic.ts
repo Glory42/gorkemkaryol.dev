@@ -38,7 +38,6 @@ function hits(y: number, pipes: Pipe[]): boolean {
   );
 }
 
-// One frame: gravity, spawn and scroll pipes, score cleared ones, die on a wall or pipe.
 export function stepFlappy(
   state: FlappyState,
   rand: () => number = Math.random,

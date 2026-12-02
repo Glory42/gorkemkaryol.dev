@@ -4,7 +4,6 @@ import { defineSource, type SourceCtx } from "@/server/common/source";
 
 const BASE = "https://api.interis.gorkemkaryol.dev/api/public";
 
-// A client for one Interis account; the guard fails calls when the username is unset.
 const interisClient = defineSource({
   envKeys: ["INTERIS_USERNAME"],
   scope: (e) => `interis:${e.INTERIS_USERNAME}`,

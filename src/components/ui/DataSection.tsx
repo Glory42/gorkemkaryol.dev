@@ -7,7 +7,6 @@ interface Props<T> {
   promise: Promise<ServiceResult<T>>;
   fallback: ReactNode;
   children: (data: T) => ReactNode;
-  /** Title for the default error StatusPanel; ignored when `renderError` is set. */
   errorTitle?: string;
   renderError?: (error: ServiceError) => ReactNode;
 }
@@ -23,7 +22,6 @@ function renderResult<T>(
   return <StatusPanel tone="error" title={errorTitle ?? "Unavailable"} error={result.error} />;
 }
 
-// Suspense + Await + ok branch + error panel; children only ever see successful data.
 export function DataSection<T>({ promise, fallback, errorTitle, children, renderError }: Props<T>) {
   return (
     <Suspense fallback={fallback}>
@@ -34,7 +32,6 @@ export function DataSection<T>({ promise, fallback, errorTitle, children, render
   );
 }
 
-// DataSection for a result the loader already resolved: same contract, no Suspense.
 export function ResultSection<T>({
   result,
   errorTitle,

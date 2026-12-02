@@ -137,7 +137,6 @@ describe("readStaleCache", () => {
   });
   it("treats a legacy raw value as a miss instead of serving undefined", async () => {
     const cache = spyCache();
-    // Before the envelope existed, the key held the bare result.
     await cache.set("read:legacy", { ok: true, data: "old" }, 60);
 
     const result = await readStaleCache({

@@ -152,7 +152,6 @@ describe("nasa — mapping through the transport seam", () => {
     const second = await getApod(ENV, ctx);
     expect(first.ok).toBe(false);
     expect(second.ok).toBe(false);
-    // Both attempts hit the network — the failure was never stored.
     expect(calls.length).toBeGreaterThan(1);
   });
 

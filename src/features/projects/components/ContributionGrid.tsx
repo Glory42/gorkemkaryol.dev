@@ -11,7 +11,6 @@ import type { GithubContributionCalendar } from "@/server/github/github";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
 interface Props {
-  username: string;
   calendar: GithubContributionCalendar | null;
 }
 
@@ -29,7 +28,6 @@ const FALLBACK_CELL = 11;
 export function ContributionGrid({ calendar }: Props) {
   const [hover, setHover] = useState<Hover | null>(null);
   const [containerWidth, setContainerWidth] = useState<number | null>(null);
-  // This grid only ever renders under [data-accent="projects"].
   const [accentRgb, setAccentRgb] = useState(sectionAccentRgb("projects"));
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -47,7 +45,6 @@ export function ContributionGrid({ calendar }: Props) {
 
   const fills = useMemo(() => levelFill(accentRgb), [accentRgb]);
 
-  // Keyed on `calendar` alone so hover re-renders don't regroup 364 days.
   const weeks = useMemo(() => (calendar ? buildContributionWeeks(calendar.days) : []), [calendar]);
 
   if (!calendar) {
@@ -96,10 +93,14 @@ export function ContributionGrid({ calendar }: Props) {
         }
       />
 
-      <div ref={wrapRef} className="relative w-full" onPointerLeave={() => setHover(null)}>
+      <div
+        ref={wrapRef}
+        className="contribution-graph relative w-full"
+        onPointerLeave={() => setHover(null)}
+      >
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          preserveAspectRatio="xMidYMid meet"
+          preserveAspectRatio="none"
           className="h-auto w-full"
           role="img"
           aria-label={`${totalContributions} contributions in the last year`}

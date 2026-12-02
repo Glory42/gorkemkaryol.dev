@@ -1,4 +1,3 @@
-// The HTML subset GitHub renders in a README; other tags are dropped, their text kept.
 const ALLOWED_TAGS = new Set([
   "a",
   "b",
@@ -62,7 +61,6 @@ const ALLOWED_ATTRS = new Set([
   "width",
 ]);
 
-// Elements whose content is code or markup, not readable text.
 const DROP_WITH_CONTENT_RE =
   /<(script|style|iframe|object|embed|template|textarea|noscript)\b[\s\S]*?<\/\1\s*>/gi;
 
@@ -104,7 +102,6 @@ export function escapeAttr(str: string): string {
 
 // Only plain web and mail links; blocks javascript:, data: and friends however they're spelled.
 export function isSafeUrl(url: string): boolean {
-  // Strip control characters and spaces so obfuscated `java scr ipt:` schemes are caught.
   // eslint-disable-next-line no-control-regex
   const scheme = url.replace(/[\u0000- ]/g, "").match(/^([a-z][a-z0-9+.-]*):/i);
   return !scheme || ["http", "https", "mailto"].includes(scheme[1].toLowerCase());
@@ -145,7 +142,6 @@ function sanitizeTag(
   return `<${name}${attrs.join("")}>`;
 }
 
-// Rebuilds README raw HTML from an allowlist so it renders without opening an XSS hole.
 export function sanitizeRawHtml(html: string, resolveUrl: UrlResolver): string {
   const input = html.replace(DROP_WITH_CONTENT_RE, "");
   let out = "";

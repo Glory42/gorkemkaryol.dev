@@ -8,18 +8,15 @@ import type { ServiceResult } from "@/server/common/http";
 
 interface FrameProps {
   cmd: string;
-  /** Right-aligned on the prompt line (e.g. a count). */
   promptAside?: ReactNode;
   backTo?: SectionHref;
   backLabel?: string;
-  /** Right-aligned on the back-link row (e.g. an "open on GitHub" link). */
   rightSlot?: ReactNode;
   maxWidth?: number;
   wrapClassName?: string;
   children: ReactNode;
 }
 
-// The frame without a result split, for routes that render several results (runSources).
 export function PageFrame(props: FrameProps) {
   return <Frame {...props} />;
 }
@@ -30,7 +27,7 @@ function Frame({
   backTo,
   backLabel = "back",
   rightSlot,
-  maxWidth = 900,
+  maxWidth = 1080,
   wrapClassName = "",
   children,
 }: FrameProps) {
@@ -67,7 +64,6 @@ function Frame({
 type DataPageProps<T> = Omit<FrameProps, "children" | "rightSlot"> & {
   result: ServiceResult<T>;
   errorTitle?: string;
-  /** A node, or a fn of the resolved data (rendered only when the result is ok). */
   rightSlot?: ReactNode | ((data: T) => ReactNode);
   children: (data: T) => ReactNode;
 };
@@ -95,5 +91,4 @@ export function DataPage<T>({
   );
 }
 
-// Same frame, static body — for a route's pendingComponent.
 DataPage.Skeleton = PageFrame;

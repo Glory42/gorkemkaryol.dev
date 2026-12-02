@@ -2,7 +2,6 @@
 import gathinReadme from "@/features/projects/content/gathin.md?raw";
 import huddinReadme from "@/features/projects/content/huddin.md?raw";
 
-/** A private project outside the GitHub feed; `name` is its slug and `readme` the detail body. */
 export interface ManualProject {
   name: string;
   description: string;
@@ -10,7 +9,6 @@ export interface ManualProject {
   language: string;
   tags: string[];
   readme: string;
-  /** Your part in it; set on the ones the home page lists under `--contributed`. */
   contribution?: { where: string; role: string; summary: string };
 }
 
@@ -41,7 +39,6 @@ export const manualProjects: ManualProject[] = [
   },
 ];
 
-// Case-insensitive, so `/projects/gathin` resolves like the linked `/projects/Gathin`.
 export function findManualProject(slug: string): ManualProject | undefined {
   const wanted = slug.toLowerCase();
   return manualProjects.find((project) => project.name.toLowerCase() === wanted);

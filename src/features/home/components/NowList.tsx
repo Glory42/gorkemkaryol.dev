@@ -13,7 +13,6 @@ const ICONS: Record<NowItem["label"] | "reading" | "watching", LucideIcon> = {
   watching: Tv,
 };
 
-// Rows stay one line so live titles can't grow the pinned panel; the full text shows on hover.
 function Row({
   label,
   title,

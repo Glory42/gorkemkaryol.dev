@@ -10,7 +10,6 @@ function nowMs(): number {
   return typeof performance !== "undefined" ? performance.now() : Date.now();
 }
 
-// Frame pump over rAF ("raf") or setInterval ("tick"); stop() is idempotent and final.
 export function createGameLoop(opts: {
   driver: LoopDriver;
   tickMs?: number;

@@ -3,14 +3,10 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 import { TerminalPrompt } from "@/components/layout/page";
 
 interface Props {
-  /** A `./path` label, or with `prompt` the command after a `~$`. */
   label: string;
   prompt?: boolean;
-  /** Trailing detail on the label, e.g. a count. */
   meta?: ReactNode;
-  /** A "see all" page at the end of the rule; it wraps under the label in narrow columns. */
   more?: LinkProps["to"];
-  /** Spacing below; defaults to `mb-4`. */
   className?: string;
 }
 

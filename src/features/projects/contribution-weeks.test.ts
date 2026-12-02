@@ -34,7 +34,6 @@ describe("buildContributionWeeks", () => {
     const weeks = buildContributionWeeks(daysFrom("2025-01-01", 400));
     expect(weeks).toHaveLength(CONTRIBUTION_WEEKS);
     expect(weeks.flat()).toHaveLength(CONTRIBUTION_WEEKS * DAYS_PER_WEEK);
-    // 400 - 364 = 36 days dropped from the front.
     expect(weeks[0][0].date).toBe("2025-02-06");
   });
 

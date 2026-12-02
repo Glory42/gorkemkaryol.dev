@@ -1,10 +1,8 @@
 import type { GithubContributionDay } from "@/server/github/github";
 
-// The grid shows the last 52 full weeks (52 * 7 = 364 days), oldest week first.
 export const CONTRIBUTION_WEEKS = 52;
 export const DAYS_PER_WEEK = 7;
 
-/** Sort days oldest-first, keep the last 364, then group into 7-day weeks. */
 export function buildContributionWeeks(days: GithubContributionDay[]): GithubContributionDay[][] {
   const recent = days
     .slice()
@@ -18,7 +16,6 @@ export function buildContributionWeeks(days: GithubContributionDay[]): GithubCon
   return weeks;
 }
 
-// SVG `fill=` can't read `var()`, so build the ramp from the accent; level 0 stays white.
 export function levelFill(accentRgb: string): Record<number, string> {
   return {
     0: "rgba(255,255,255,0.03)",

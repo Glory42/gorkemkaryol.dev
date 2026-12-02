@@ -14,7 +14,6 @@ import type { HttpPort } from "@/server/common/runtime";
 
 type Step = () => Promise<Response> | Response;
 
-// A transport that plays one scripted step per attempt and counts calls.
 function scriptedHttp(steps: Step[]): { http: HttpPort; calls: () => number } {
   let i = 0;
   return {

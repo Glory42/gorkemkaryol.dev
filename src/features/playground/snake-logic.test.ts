@@ -8,7 +8,6 @@ import {
   type SnakeState,
 } from "@/features/playground/snake-logic";
 
-// Food parked far from the action so a step never eats by accident.
 const FAR = { x: 0, y: 0 };
 const snakeAt = (over: Partial<SnakeState> = {}): SnakeState => ({
   ...newSnake("walls", () => 0.99),

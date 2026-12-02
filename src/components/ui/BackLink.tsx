@@ -6,7 +6,6 @@ import type { SectionHref } from "@/lib/sections";
 interface Props {
   to: SectionHref;
   children: ReactNode;
-  /** Wrapper classes; defaults to a bottom margin. Pass "" inside a flex row. */
   className?: string;
 }
 

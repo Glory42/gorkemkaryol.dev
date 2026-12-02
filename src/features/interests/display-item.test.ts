@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  albumToDisplayItem,
   bookToDisplayItem,
   currentlyWatchingToDisplayItem,
   top4ToDisplayItem,
@@ -41,6 +42,26 @@ describe("bookToDisplayItem", () => {
     const item = bookToDisplayItem(book({ authors: [], cover: "" }));
     expect(item.subtitle).toBeNull();
     expect(item.imageUrl).toBeNull();
+  });
+});
+
+describe("albumToDisplayItem", () => {
+  it("maps the artist, cover and optional link", () => {
+    expect(
+      albumToDisplayItem({
+        title: "OK Computer",
+        artist: "Radiohead",
+        image: "/albums/radiohead-ok-computer.webp",
+        url: "https://radiohead.com/",
+      }),
+    ).toEqual({
+      id: "OK Computer",
+      title: "OK Computer",
+      subtitle: "Radiohead",
+      imageUrl: "/albums/radiohead-ok-computer.webp",
+      href: "https://radiohead.com/",
+      progressPercent: null,
+    });
   });
 });
 

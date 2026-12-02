@@ -13,11 +13,9 @@ export interface ShellResult {
   lines: string[];
   navigateTo?: string;
   clear?: boolean;
-  /** Colored segments per row, for commands lines can't express (fastfetch). */
   rich?: ShellSegment[][];
 }
 
-// The site's first commit — fastfetch's "uptime" counts from here, for real.
 const SITE_LAUNCH = new Date("2025-10-01T21:09:30+03:00");
 
 function uptimeSinceLaunch(): string {
@@ -44,7 +42,7 @@ const HELP_LINES = [
   "whoami ........... who's running this thing",
   "fastfetch ........ the setup, terminal-style",
   "clear ............ wipe the scrollback",
-  "exit ............. back to the playground",
+  "exit ............. back home",
 ];
 
 function fastfetchOutput(): { lines: string[]; rich: ShellSegment[][] } {
@@ -153,7 +151,7 @@ export function runShellCommand(input: string): ShellResult {
 
     case "exit":
     case "logout":
-      return { lines: ["logging out ..."], navigateTo: "/playground" };
+      return { lines: ["logging out ..."], navigateTo: "/" };
 
     default:
       return { lines: [`command not found: ${name}`, "type 'help' to see what's here."] };

@@ -20,14 +20,13 @@ function StatusBadge() {
   );
 }
 
-// Pinned via `home-panel`, so keep it short; margins subtract each line's leading so visible gaps equal --home-gap(-sm).
 export function IdentityPanel({ live }: { live: ServiceResult<Currently> }) {
   return (
     <aside className="home-panel md:self-start">
       <div className="animate-fade-in">
         <HomeHeading cmd="whoami" />
       </div>
-      <h1 className="mono animate-fade-in-down text-[clamp(28px,3vw,34px)] font-bold leading-[1.05] tracking-[-0.02em] text-white">
+      <h1 className="display animate-fade-in-down text-[clamp(28px,3.2vw,36px)] text-white">
         {profile.name}
       </h1>
       <p className="mono animate-fade-in-down delay-50 mt-[calc(var(--home-gap-sm)-5px)] text-[14px] text-fg-2">

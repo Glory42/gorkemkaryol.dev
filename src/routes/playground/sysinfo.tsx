@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Play } from "lucide-react";
-import { pageHead } from "@/components/layout/page";
+import { pageHead } from "@/lib/page-head";
 
 const LINES = [
   "~$ ./sysinfo --verbose",

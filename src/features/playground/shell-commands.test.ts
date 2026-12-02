@@ -31,7 +31,7 @@ describe("runShellCommand", () => {
   });
 
   it("lists the files and every section directory on ls", () => {
-    expect(runShellCommand("ls").lines[1]).toBe("projects/  experience/  interests/  playground/");
+    expect(runShellCommand("ls").lines[1]).toBe("projects/  experience/  interests/");
   });
 
   it("errors on cd to an unknown section", () => {
@@ -43,7 +43,7 @@ describe("runShellCommand", () => {
   });
 
   it("signals a navigate on exit", () => {
-    expect(runShellCommand("exit").navigateTo).toBe("/playground");
+    expect(runShellCommand("exit").navigateTo).toBe("/");
   });
 
   it("echoes its argument", () => {

@@ -2,8 +2,6 @@ import type { RuntimeEnv } from "@/lib/env";
 import { ok, type ServiceResult } from "@/server/common/http";
 import type { SourceCtx } from "@/server/common/source";
 
-// What the edge knows about this request: `request.cf` in prod, a few headers elsewhere.
-
 export interface EdgeInfo {
   ip: string | null;
   colo: string | null;

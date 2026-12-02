@@ -5,7 +5,6 @@ export type SectionSlug = "me" | "projects" | "experience" | "interests" | "play
 
 export type SectionHref = "/" | "/projects" | "/experience" | "/interests" | "/playground";
 
-/** Fixed pages under a section, beyond its index. */
 export type SubPageHref = "/interests/reading" | "/interests/watching";
 
 export interface Section {
@@ -13,14 +12,11 @@ export interface Section {
   label: string;
   href: SectionHref;
   icon: LucideIcon;
-  /** Plain hex, for CSS that just needs a colour. */
   accentHex: string;
-  /** Space-separated channel triple for `rgb(… / a)` math and canvas paints. */
   accentRgb: string;
   pages: SubPageHref[];
 }
 
-// The one place a section is defined: nav entry, route prefix and accent.
 export const SECTIONS: Record<SectionSlug, Section> = {
   me: {
     slug: "me",
@@ -69,48 +65,43 @@ export const SECTIONS: Record<SectionSlug, Section> = {
   },
 };
 
-/** Sections in nav order. */
 export const SECTION_LIST: Section[] = [
   SECTIONS.me,
   SECTIONS.projects,
   SECTIONS.experience,
   SECTIONS.interests,
-  SECTIONS.playground,
 ];
 
-/** The section a path with no match falls back to (`/`, 404s). */
+export const ALL_SECTIONS: Section[] = [...SECTION_LIST, SECTIONS.playground];
+
 export const FALLBACK_SECTION: SectionSlug = "me";
 
-// The section owning `pathname` or its sub-routes; `/` and unknown paths are undefined.
-function matchSection(pathname: string): Section | undefined {
-  return SECTION_LIST.find(
+function matchSection(pathname: string, sections: Section[] = SECTION_LIST): Section | undefined {
+  return sections.find(
     (s) => s.href !== "/" && (pathname === s.href || pathname.startsWith(`${s.href}/`)),
   );
 }
 
-/** Section accent for a pathname; `/` and 404s get the fallback. */
 export function accentForPath(pathname: string): SectionSlug {
-  return matchSection(pathname)?.slug ?? FALLBACK_SECTION;
+  if (pathname === "/") return FALLBACK_SECTION;
+  return matchSection(pathname, ALL_SECTIONS)?.slug ?? "playground";
 }
 
-// Nav item to highlight: sub-routes keep their parent, `/` is "me", a 404 is nothing.
 export function activeSectionHref(pathname: string): SectionHref | undefined {
   if (pathname === "/") return "/";
   return matchSection(pathname)?.href;
 }
 
-/** The `--accent-rgb` triple for a section — for canvas/SVG paints. */
 export function sectionAccentRgb(slug: SectionSlug): string {
   return SECTIONS[slug].accentRgb;
 }
 
-// Accent CSS (`:root` default + one `[data-accent]` block per section), rendered by __root.tsx.
 export function sectionAccentCss(): string {
   const block = (selector: string, s: Section) =>
     `${selector}{--accent:${s.accentHex};--accent-rgb:${s.accentRgb}}`;
 
   return [
     block(":root", SECTIONS[FALLBACK_SECTION]),
-    ...SECTION_LIST.map((s) => block(`[data-accent="${s.slug}"]`, s)),
+    ...ALL_SECTIONS.map((s) => block(`[data-accent="${s.slug}"]`, s)),
   ].join("");
 }

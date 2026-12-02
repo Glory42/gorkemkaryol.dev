@@ -9,7 +9,6 @@ import {
   type DisplayItem,
 } from "@/features/interests/display-item";
 
-// One limit for every "currently" shelf, so home and /interests share a cache entry upstream.
 const SHOWN = 2;
 
 export async function getReadingNow(
@@ -33,7 +32,6 @@ export interface Currently {
   watching: DisplayItem | null;
 }
 
-/** The newest of each, for home; a failed upstream reads as nothing rather than failing both. */
 export async function getCurrently(
   env: RuntimeEnv,
   ctx: SourceCtx,

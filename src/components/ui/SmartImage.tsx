@@ -4,7 +4,6 @@ interface SmartImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   wrapperClassName?: string;
 }
 
-// Shimmer until loaded, then cross-fade; checks `img.complete` for cache hits that skip onLoad.
 export function SmartImage({
   className,
   wrapperClassName,

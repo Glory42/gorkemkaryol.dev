@@ -17,8 +17,8 @@ This is the source for my personal site. It's where I keep my projects, a runnin
 - **Home** - a pinned `whoami` panel (role, status, links and a `now.txt` with what I'm building, reading and watching), the repos I've tagged `showcase` on GitHub, work I've contributed to, a one-line-per-job experience log and my setup
 - **Projects** - two columns: _featured_ is my own repos (anything I've tagged with the `featured` topic on GitHub), _contributed_ is a few manual entries plus my GitHub contribution activity. Opening a project renders its live GitHub README server-side, or a hand-written write-up for private work like Gathin.
 - **Experience** - my work and community history, each company linked to its site
-- **Interests** - what I'm reading and have finished (from [Literal](https://literal.club)), and the films and series I'm watching or have watched (from Interis, below)
-- **Playground** - Snake, Flappy Bird and Tetris in the browser; a NASA page (astronomy picture of the day + near-Earth asteroids); `whoami`, which shows what the Cloudflare edge sees about your connection; `sysinfo`; and `shell`, a small working prompt
+- **Interests** - what I'm reading and have finished (from [Literal](https://literal.club)), the films and series I'm watching or have watched (from Interis, below), and a couple of favorite albums
+- **Playground** - a hidden sub-world linked from _Interests_ and discoverable through `⌘K`: `/playground` lists `/playground/games` (Snake, Flappy Bird, Tetris, Lost Packet), `/playground/space` (NASA picture of the day + near-Earth asteroids), `/playground/whoami` (what the Cloudflare edge sees), `/playground/sysinfo`, and `/playground/shell` (a small working prompt)
 - **404** - an offline-style runner game (_Lost Packet_) to play while you find your way back
 
 ## Stack
@@ -29,6 +29,15 @@ This is the source for my personal site. It's where I keep my projects, a runnin
 - TypeScript
 - Tailwind CSS
 - Vitest for tests, `marked` for README rendering
+
+## Brand & type
+
+- Display: Newsreader. UI/body: Sora. Labels and data: JetBrains Mono.
+- The identity mark is a seeded dot-matrix `GK` generated in `src/lib/mark.ts`. The home identity block, favicon, Apple touch icon and OG card all come from that one definition.
+- The favicon follows the active section accent (purple home, green projects, rose experience, blue interests, amber playground); the static file is the no-JS fallback.
+- On navigation, the favicon's bottom bar wipes to the next section accent with a short wave.
+- A dot-matrix cat sits beside the wordmark, and each page closes with a full-width ASCII signal band tinted with the active accent.
+- Run `bun run brand` to regenerate the icon PNGs, `public/brand/mark.svg` and `public/brand/og.png`.
 
 ## Integrations
 
@@ -103,6 +112,13 @@ src/
   components/   shared layout + ui primitives
   server/       upstream sources (github, literal, interis, nasa), markdown, edge cache helpers
   lib/          env parsing and shared utilities
+
+public/
+  brand/        favicons, OG image, mark and cat mascot
+  albums/       favorite album covers
+  cv/           downloadable CV
+  preview/      README preview image
+  projects/     project screenshots
 ```
 
 ## License

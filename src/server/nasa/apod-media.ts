@@ -4,9 +4,7 @@ export type ApodMediaKind = "image" | "youtube" | "file" | "thumb" | "link";
 
 export interface ApodMedia {
   kind: ApodMediaKind;
-  /** What to render for `kind`: image / iframe / video / thumbnail src, or a raw link. */
   src: string;
-  /** The day's science.nasa.gov article. */
   pageUrl: string;
 }
 
@@ -36,7 +34,6 @@ function isDirectVideo(url: string): boolean {
   return /\.(mp4|webm|ogg|ogv|mov|m4v)(\?|$)/i.test(url);
 }
 
-// One render decision: image, then framed YouTube, video file, thumbnail, finally a link.
 export function resolveApodMedia(apod: Apod): ApodMedia {
   const { pageUrl } = apod;
 

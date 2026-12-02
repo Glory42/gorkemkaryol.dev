@@ -1,7 +1,6 @@
 import { Fingerprint, Gamepad2, Keyboard, Music2, Rocket, SquareTerminal } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-// One entry per /playground toy, read by the hub grid and the site map.
 export interface PlaygroundEntry {
   slug: string;
   href?:
@@ -13,7 +12,6 @@ export interface PlaygroundEntry {
   title: string;
   blurb: string;
   icon: LucideIcon;
-  /** "soon" renders on the hub greyed out and needs no route file yet. */
   status: "live" | "soon";
 }
 
@@ -22,7 +20,7 @@ export const playgroundEntries: PlaygroundEntry[] = [
     slug: "games",
     href: "/playground/games",
     title: "games",
-    blurb: "Snake, Flappy Bird, and Tetris, hand-built on a canvas.",
+    blurb: "Snake, Flappy Bird, Tetris, and Lost Packet, hand-built on a canvas.",
     icon: Gamepad2,
     status: "live",
   },

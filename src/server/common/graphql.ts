@@ -1,11 +1,8 @@
 import { fail, ok, requestJsonWithRetry, type ServiceResult } from "@/server/common/http";
 import type { HttpPort } from "@/server/common/runtime";
 
-// GraphQL transport: maps errors[] in a 200 body to a ServiceError once.
-
 interface GraphQLError {
   message: string;
-  /** GitHub tags errors, e.g. `"NOT_FOUND"` for a missing repository. */
   type?: string;
 }
 
@@ -21,11 +18,8 @@ export interface GraphqlRequestOptions {
   headers?: Record<string, string>;
   timeoutMs?: number;
   retries?: number;
-  /** Prefix for error messages, e.g. `"GitHub"` → `"GitHub GraphQL query failed"`. */
   label?: string;
-  /** Transport seam, forwarded to `requestJsonWithRetry`. */
   http?: HttpPort;
-  /** Observe the raw transport response (status + headers) on a successful call. */
   onMeta?: (meta: { status: number; headers: Headers }) => void;
 }
 

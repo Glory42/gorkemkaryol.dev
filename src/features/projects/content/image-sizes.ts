@@ -1,4 +1,3 @@
-// Pixel sizes of the screenshots in the manual write-ups; image-sizes.test.ts checks them against the files.
 export const PROJECT_IMAGE_SIZES: Record<string, { width: number; height: number }> = {
   "/projects/gathin/landing-page.webp": { width: 1600, height: 1000 },
   "/projects/gathin/events.webp": { width: 1600, height: 1000 },

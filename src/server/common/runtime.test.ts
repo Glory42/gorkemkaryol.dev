@@ -16,7 +16,7 @@ describe("createInMemoryRuntime — cache port", () => {
   it("expires entries against the injected clock", async () => {
     let now = 1_000;
     const { cache } = createInMemoryRuntime({ now: () => now });
-    await cache.set("k", "v", 10); // expires at 11_000
+    await cache.set("k", "v", 10);
     now = 10_999;
     expect(await cache.get("k")).toBe("v");
     now = 11_000;

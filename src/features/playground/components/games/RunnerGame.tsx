@@ -3,44 +3,22 @@ import {
   FRAME_MS,
   GROUND_Y,
   H,
-  jump,
-  newRunner,
   PLAYER_H,
   PLAYER_W,
   PLAYER_X,
-  releaseJump,
   runnerScore,
-  stepRunner,
   W,
   type Obstacle,
-} from "@/features/not-found/runner-logic";
-import { useCanvasGame } from "@/features/playground/useCanvasGame";
+  type RunnerState,
+} from "@/features/playground/runner-logic";
+import { createRunnerModel } from "@/features/playground/models/runner";
+import { useGameCanvas, useGameSession } from "@/features/playground/game-session";
 
 const HI_KEY = "lost-packet-hi";
 const FONT = "11px 'JetBrains Mono', ui-monospace, monospace";
 const JUMP_KEYS = new Set([" ", "ArrowUp", "w", "W"]);
-/** A jump still held as the run ends shouldn't instantly restart it. */
 const RESTART_DELAY_MS = 400;
 
-type Status = "idle" | "playing" | "over";
-
-function readHi(): number {
-  try {
-    return Number(localStorage.getItem(HI_KEY)) || 0;
-  } catch {
-    return 0;
-  }
-}
-
-function saveHi(hi: number): void {
-  try {
-    localStorage.setItem(HI_KEY, String(hi));
-  } catch {
-    // Private mode or blocked storage: the best score just won't persist.
-  }
-}
-
-// Keys typed into the palette, links or buttons belong to them, not the game.
 function ownsKeys(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return (
@@ -50,69 +28,39 @@ function ownsKeys(target: EventTarget | null): boolean {
 }
 
 export function RunnerGame() {
-  const game = useRef(newRunner());
-  const status = useRef<Status>("idle");
-  const hi = useRef(0);
-  const clock = useRef<{ last: number | null; acc: number }>({ last: null, acc: 0 });
-  const runFrame = useRef(0);
-  const diedAt = useRef(-Infinity);
-
-  const { canvasRef, accentRef, playing, start } = useCanvasGame({
+  const model = useRef(createRunnerModel()).current;
+  const session = useGameSession(model, {
     driver: "raf",
-    step: (time) => {
-      const c = clock.current;
-      c.acc += Math.min(100, time - (c.last ?? time));
-      c.last = time;
-      while (c.acc >= FRAME_MS) {
-        c.acc -= FRAME_MS;
-        runFrame.current += 1;
-        const next = stepRunner(game.current);
-        if (next === "over") {
-          status.current = "over";
-          diedAt.current = time;
-          const score = runnerScore(game.current);
-          if (score > hi.current) {
-            hi.current = score;
-            saveHi(score);
-          }
-          return "over";
-        }
-        game.current = next;
-      }
-    },
-    redraw: draw,
-    // The score is painted on the canvas, so React needs no per-frame HUD.
-    hud: () => ({}),
-    onAccent: () => {
-      hi.current = readHi();
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-    },
+    fixedStepMs: FRAME_MS,
+    highScoreKey: HI_KEY,
+    draw: (state) => draw(state),
+  });
+  const { start, dispatch } = session;
+  const { canvasRef, accentRef } = useGameCanvas({
+    responsive: true,
+    aspect: H / W,
+    draw: () => draw(session.state),
   });
 
-  function draw() {
+  function draw(state: RunnerState) {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     const dpr = canvas.width / W;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const accent = accentRef.current;
-    const { distance, lift, obstacles } = game.current;
+    const { distance, lift, obstacles } = state;
+    const status = session.phase;
 
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, W, H);
 
-    // Far-off nodes drift slower than the wire, for a little depth.
     ctx.fillStyle = "rgba(255,255,255,0.18)";
     for (let i = 0; i < 14; i++) {
       const x = W - ((i * 173 + distance * 0.12) % (W + 20));
       ctx.fillRect(x, 18 + ((i * 47) % 70), 1.5, 1.5);
     }
 
-    // The wire, with scrolling specks so speed reads even on an empty stretch.
     ctx.fillStyle = "rgba(255,255,255,0.28)";
     ctx.fillRect(0, GROUND_Y, W, 1);
     ctx.fillStyle = "rgba(255,255,255,0.14)";
@@ -121,22 +69,22 @@ export function RunnerGame() {
       ctx.fillRect(x, GROUND_Y + 4 + ((i * 7) % 12), 2 + (i % 3) * 2, 1);
     }
 
-    obstacles.forEach((o) => drawObstacle(ctx, o, accent));
-    drawPlayer(ctx, lift, accent);
+    obstacles.forEach((obstacle) => drawObstacle(ctx, obstacle, accent));
+    drawPlayer(ctx, lift, accent, status === "playing");
 
     ctx.font = FONT;
     ctx.textBaseline = "top";
     ctx.textAlign = "right";
     const pad = (n: number) => String(n).padStart(5, "0");
     ctx.fillStyle = "rgba(255,255,255,0.35)";
-    ctx.fillText(`HI ${pad(hi.current)}`, W - 72, 12);
+    ctx.fillText(`HI ${pad(session.best)}`, W - 72, 12);
     ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.fillText(pad(runnerScore(game.current)), W - 14, 12);
+    ctx.fillText(pad(runnerScore(state)), W - 14, 12);
 
-    if (status.current !== "playing") {
+    if (status !== "playing") {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const over = status.current === "over";
+      const over = status === "over";
       ctx.fillStyle = over ? `rgb(${accent})` : "rgba(255,255,255,0.85)";
       ctx.font = `bold ${FONT}`;
       ctx.fillText(over ? "CONNECTION LOST" : "LOST PACKET", W / 2, 54);
@@ -146,18 +94,21 @@ export function RunnerGame() {
     }
   }
 
-  function drawPlayer(ctx: CanvasRenderingContext2D, lift: number, accent: string) {
+  function drawPlayer(
+    ctx: CanvasRenderingContext2D,
+    lift: number,
+    accent: string,
+    playing: boolean,
+  ) {
     const top = GROUND_Y - lift - PLAYER_H;
     const bodyH = PLAYER_H - 4;
     ctx.fillStyle = `rgb(${accent})`;
     ctx.fillRect(PLAYER_X, top, PLAYER_W, bodyH);
-    // Legs alternate while running, tuck in mid-air.
-    const stride =
-      lift === 0 && status.current === "playing" ? Math.floor(runFrame.current / 5) % 2 : -1;
+    const stride = lift === 0 && playing ? Math.floor(session.state.distance / 12) % 2 : -1;
     ctx.fillRect(PLAYER_X + 3, top + bodyH, 4, stride === 0 ? 4 : 2);
     ctx.fillRect(PLAYER_X + PLAYER_W - 7, top + bodyH, 4, stride === 1 ? 4 : 2);
     ctx.fillStyle = "#000";
-    if (status.current === "over") {
+    if (session.phase === "over") {
       ctx.fillRect(PLAYER_X + 10, top + 4, 5, 1.5);
       ctx.fillRect(PLAYER_X + 11.75, top + 2.25, 1.5, 5);
     } else {
@@ -165,47 +116,40 @@ export function RunnerGame() {
     }
   }
 
-  function drawObstacle(ctx: CanvasRenderingContext2D, o: Obstacle, accent: string) {
-    const top = GROUND_Y - o.lift - o.h;
-    if (o.lift > 0) {
-      // A dropped packet: outlined frame with a motion trail.
+  function drawObstacle(ctx: CanvasRenderingContext2D, obstacle: Obstacle, accent: string) {
+    const top = GROUND_Y - obstacle.lift - obstacle.h;
+    if (obstacle.lift > 0) {
       ctx.fillStyle = `rgb(${accent} / 0.2)`;
-      ctx.fillRect(o.x + o.w, top + o.h / 2 - 0.5, 14, 1);
+      ctx.fillRect(obstacle.x + obstacle.w, top + obstacle.h / 2 - 0.5, 14, 1);
       ctx.strokeStyle = `rgb(${accent} / 0.9)`;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(o.x + 0.75, top + 0.75, o.w - 1.5, o.h - 1.5);
+      ctx.strokeRect(obstacle.x + 0.75, top + 0.75, obstacle.w - 1.5, obstacle.h - 1.5);
       ctx.fillStyle = `rgb(${accent} / 0.9)`;
-      ctx.fillRect(o.x + 5, top + o.h / 2 - 1, o.w - 10, 2);
+      ctx.fillRect(obstacle.x + 5, top + obstacle.h / 2 - 1, obstacle.w - 10, 2);
       return;
     }
-    // A firewall: a rack of stacked units.
     ctx.fillStyle = "rgba(255,255,255,0.78)";
-    ctx.fillRect(o.x, top, o.w, o.h);
+    ctx.fillRect(obstacle.x, top, obstacle.w, obstacle.h);
     ctx.fillStyle = "#000";
-    for (let y = top + 5; y < GROUND_Y - 2; y += 6) ctx.fillRect(o.x + 2, y, o.w - 4, 1);
+    for (let y = top + 5; y < GROUND_Y - 2; y += 6) {
+      ctx.fillRect(obstacle.x + 2, y, obstacle.w - 4, 1);
+    }
     ctx.fillStyle = `rgb(${accent})`;
-    ctx.fillRect(o.x + o.w - 5, top + 2, 2, 2);
-  }
-
-  function play() {
-    clock.current = { last: null, acc: 0 };
-    runFrame.current = 0;
-    status.current = "playing";
-    start(() => {
-      game.current = newRunner();
-    });
+    ctx.fillRect(obstacle.x + obstacle.w - 5, top + 2, 2, 2);
   }
 
   function press() {
-    if (playing()) game.current = jump(game.current);
-    else if (performance.now() - diedAt.current >= RESTART_DELAY_MS) play();
+    if (session.playing) dispatch("jump");
+    else if (performance.now() - session.endedAt >= RESTART_DELAY_MS) {
+      start();
+      canvasRef.current?.focus();
+    }
   }
 
   function release() {
-    if (playing()) game.current = releaseJump(game.current);
+    if (session.playing) dispatch("release");
   }
 
-  // Like the browser's own offline page, the whole page listens, not just the canvas.
   useEffect(() => {
     function onDown(e: KeyboardEvent) {
       if (!JUMP_KEYS.has(e.key) || e.metaKey || e.ctrlKey || e.altKey) return;

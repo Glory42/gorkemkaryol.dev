@@ -8,7 +8,7 @@ import type { ShowcaseResult } from "@/features/home/home-data";
 const linkClass = "tap-target inline-flex items-center gap-1 no-underline hover:text-accent";
 
 function Projects({ result }: { result: ShowcaseResult }) {
-  if (!result.ok) {
+  if (!result.ok || result.degraded) {
     return <p className="mono text-[13px] text-fg-3">GitHub is unreachable right now.</p>;
   }
   if (result.projects.length === 0) {
@@ -44,7 +44,9 @@ function Projects({ result }: { result: ShowcaseResult }) {
                 )}
               </span>
             </div>
-            <p className="mt-2 text-[14px] leading-[1.7] text-fg-2">{project.description}</p>
+            <p className="mt-2 max-w-[70ch] text-[14px] leading-[1.7] text-fg-2">
+              {project.description}
+            </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {[project.language, ...project.tags].filter(Boolean).map((tag) => (
                 <span
@@ -62,8 +64,6 @@ function Projects({ result }: { result: ShowcaseResult }) {
   );
 }
 
-// Same box as a loaded project (title row, three description lines, tags), so
-// a cold cache reserves the list's height and the real rows don't shift the page.
 function ProjectsSkeleton() {
   return (
     <div className="flex animate-pulse flex-col" aria-hidden="true">
@@ -92,9 +92,6 @@ function ProjectsSkeleton() {
   );
 }
 
-// Repos tagged `showcase` on GitHub, newest push first; "live" comes from each repo's Website field.
-// A cold cache has no snapshot to paint, so it holds the list's space with a
-// skeleton while the client revalidation fills the cache.
 export function ShowcaseList({
   showcase,
   pending = false,

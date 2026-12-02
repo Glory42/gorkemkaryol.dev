@@ -4,14 +4,7 @@ import { rankByQuery, type Ranked } from "@/features/palette/fuzzy";
 import { getPaletteProjectsServerFn } from "@/features/palette/palette-projects";
 import { contactItems, DOTFILES_URL } from "@/lib/profile";
 import { places } from "@/features/site-map/site-map";
-
-// fzf-style jump list: Ctrl/⌘+K opens it, typing fuzzy-filters, Enter runs the pick.
-
-const OPEN_EVENT = "palette:open";
-
-export function openCommandPalette() {
-  window.dispatchEvent(new Event(OPEN_EVENT));
-}
+import { OPEN_EVENT } from "@/features/palette/open";
 
 type Kind = "page" | "project" | "toy" | "link";
 
@@ -220,6 +213,7 @@ export function CommandPalette() {
                 data-index={i}
                 role="option"
                 aria-selected={selected}
+                data-sound="tap"
                 onMouseMove={() => setCursor(i)}
                 onClick={() => runAt(i)}
                 className={`flex cursor-pointer items-center gap-2 px-3 py-[10px] md:py-[5px] ${

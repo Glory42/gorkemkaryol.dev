@@ -21,8 +21,6 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      // These newer rules are intentionally not enforced: the app uses render-time
-      // ref syncs, effect-driven resets and inline overlay components by design.
       "react-hooks/refs": "off",
       "react-hooks/set-state-in-effect": "off",
       "react-hooks/static-components": "off",
@@ -34,7 +32,6 @@ export default tseslint.config(
     },
   },
   {
-    // Route files export `Route` beside their component by design.
     files: ["src/routes/**/*.tsx"],
     rules: {
       "react-refresh/only-export-components": "off",
