@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   accentForPath,
   activeSectionHref,
+  ALL_SECTIONS,
   SECTIONS,
-  SECTION_LIST,
   sectionAccentCss,
   sectionAccentRgb,
 } from "@/lib/sections";
@@ -16,7 +16,7 @@ describe("sectionAccentCss", () => {
   });
 
   it("emits a matching [data-accent] block for every section", () => {
-    for (const section of SECTION_LIST) {
+    for (const section of ALL_SECTIONS) {
       expect(css).toContain(
         `[data-accent="${section.slug}"]{--accent:${section.accentHex};--accent-rgb:${section.accentRgb}}`,
       );
@@ -35,17 +35,22 @@ describe("accentForPath", () => {
   it("maps a sub-route to its section", () => {
     expect(accentForPath("/projects/foo")).toBe("projects");
     expect(accentForPath("/interests")).toBe("interests");
+    expect(accentForPath("/playground/games")).toBe("playground");
   });
 
-  it("falls back to me for / and unknown paths", () => {
+  it("uses me for / and playground for unknown paths", () => {
     expect(accentForPath("/")).toBe("me");
-    expect(accentForPath("/nope")).toBe("me");
+    expect(accentForPath("/nope")).toBe("playground");
   });
 });
 
 describe("activeSectionHref", () => {
   it("keeps a sub-route's parent active", () => {
-    expect(activeSectionHref("/playground/games")).toBe("/playground");
+    expect(activeSectionHref("/interests/reading")).toBe("/interests");
+  });
+
+  it("leaves the hidden experiments without a nav item", () => {
+    expect(activeSectionHref("/playground/games")).toBeUndefined();
   });
 
   it("returns / for home and undefined for a 404", () => {

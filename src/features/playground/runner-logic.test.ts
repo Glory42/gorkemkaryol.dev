@@ -9,7 +9,7 @@ import {
   runnerScore,
   stepRunner,
   type RunnerState,
-} from "@/features/not-found/runner-logic";
+} from "@/features/playground/runner-logic";
 
 const advance = (state: RunnerState, rand = () => 0.5): RunnerState => {
   const next = stepRunner(state, rand);
@@ -42,7 +42,6 @@ describe("jumping", () => {
   it("jumps on landing when a press was queued", () => {
     let s = run(jump(newRunner()), 28);
     expect(s.lift).toBeGreaterThan(0);
-    // Without the queued press it would be back on the ground 12 frames later.
     s = run(jump(s), 12);
     expect(s.lift).toBeGreaterThan(0);
   });

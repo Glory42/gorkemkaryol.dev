@@ -8,7 +8,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-// Only the tick driver runs here: requestAnimationFrame isn't a node global.
 describe("createGameLoop — tick driver", () => {
   it("calls step once per tickMs while running", () => {
     const step = vi.fn();

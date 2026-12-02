@@ -1,6 +1,5 @@
 import { workersRuntime, type CachePort } from "@/server/common/runtime";
 
-// Read-through cache; `cacheWhen` keeps results such as transient failures out.
 export async function withCache<T>(
   key: string,
   ttlSeconds: number,
@@ -21,8 +20,6 @@ interface StaleEntry<T> {
   storedAt: number;
 }
 
-// Cache entries can outlive a format change, so a miss-shaped value is treated
-// as no value instead of rendering `undefined`.
 function isStaleEntry<T>(hit: unknown): hit is StaleEntry<T> {
   return (
     typeof hit === "object" &&
@@ -34,15 +31,12 @@ function isStaleEntry<T>(hit: unknown): hit is StaleEntry<T> {
 
 export interface StaleCacheValue<T> {
   value: T;
-  /** True when the value is a fallback or older than the fresh window. */
   stale: boolean;
-  /** False when nothing was stored and `value` is the caller's fallback. */
   cached: boolean;
 }
 
 export interface StaleCacheOptions {
   key: string;
-  /** How long a value is considered fresh. Older values are still served. */
   ttlSeconds: number;
   cache?: CachePort;
   now?: () => number;
@@ -50,19 +44,15 @@ export interface StaleCacheOptions {
 
 export interface RevalidateOptions<T> extends StaleCacheOptions {
   fn: () => Promise<T>;
-  /** Keeps failures (or empty results) from replacing a good snapshot. */
   cacheWhen?: (result: T) => boolean;
 }
 
-// Keep stale values well past their fresh window, so a cold upstream can still
-// fall back to the last good snapshot instead of blocking first paint.
+// Keep stale values past the fresh window for cold-upstream fallback.
 const STALE_TTL_SECONDS = 60 * 60 * 24 * 7;
 
 // One refresh per key per isolate, so concurrent requests don't stampede upstream.
 const inFlight = new Map<string, Promise<unknown>>();
 
-// Read the last good value without touching the network. The caller renders it
-// immediately, then asks for a revalidation when `stale` is true.
 export async function readStaleCache<T>(
   options: StaleCacheOptions & { fallback: T },
 ): Promise<StaleCacheValue<T>> {
@@ -81,8 +71,6 @@ export async function readStaleCache<T>(
   };
 }
 
-// Refresh a stale value and store it. Returns the cached value when it is still
-// fresh, so a late revalidation request is a no-op.
 export async function revalidateStaleCache<T>(options: RevalidateOptions<T>): Promise<T> {
   const cache = options.cache ?? workersRuntime().cache;
   const now = options.now ?? Date.now;

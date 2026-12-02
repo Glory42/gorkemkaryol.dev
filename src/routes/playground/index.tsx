@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { pageHead } from "@/components/layout/page";
+import { pageHead } from "@/lib/page-head";
 import { playgroundEntries } from "@/features/playground/registry";
 
 export const Route = createFileRoute("/playground/")({

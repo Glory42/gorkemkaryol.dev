@@ -6,7 +6,6 @@ import { PROJECT_IMAGE_SIZES } from "@/features/projects/content/image-sizes";
 const PUBLIC = join(__dirname, "../../../../public");
 const CONTENT = __dirname;
 
-// Width and height from a WebP header (lossy VP8, lossless VP8L or extended VP8X).
 function webpSize(file: string): { width: number; height: number } {
   const b = readFileSync(file);
   const chunk = b.toString("ascii", 12, 16);

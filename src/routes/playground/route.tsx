@@ -13,9 +13,13 @@ function PlaygroundLayout() {
 
   return (
     <PageShell>
-      <section className="mx-auto max-w-[900px]">
+      <section className="mx-auto max-w-[1080px]">
         <TerminalPrompt cmd={sub ? `cd ./playground/${sub}` : "ls ./playground"} className="mb-3" />
-        {sub ? <BackLink to="/playground">back to playground</BackLink> : <div className="mb-5" />}
+        {sub ? (
+          <BackLink to="/playground">back to playground</BackLink>
+        ) : (
+          <BackLink to="/interests">back to interests</BackLink>
+        )}
         <Outlet />
       </section>
     </PageShell>

@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Menu, Search, X } from "lucide-react";
 import { ContactLinks } from "@/components/ui/ContactLinks";
-import { openCommandPalette } from "@/features/palette/CommandPalette";
+import { openCommandPalette } from "@/features/palette/open";
 import { contactItems } from "@/lib/profile";
 import { activeSectionHref, SECTION_LIST } from "@/lib/sections";
 
 // JetBrains Mono's deep descent drops flex-centred icons ~2px; nudge them onto the cap height.
 const ICON_NUDGE = "-translate-y-[2px]";
 
-// `scrolled` frosts the bar; `hidden` tucks it away on phones while scrolling down, back on any scroll up.
 function useScrollState(): { scrolled: boolean; hidden: boolean } {
   const [state, setState] = useState({ scrolled: false, hidden: false });
   useEffect(() => {
@@ -33,6 +32,27 @@ function useScrollState(): { scrolled: boolean; hidden: boolean } {
 
 const phoneButton = "focus-ring cursor-pointer p-2 text-fg-3 transition-colors hover:text-fg-1";
 
+function Wordmark() {
+  return (
+    <Link
+      to="/"
+      aria-label="Home"
+      className="nav-wordmark focus-ring absolute left-0 hidden items-center py-1.5 no-underline md:inline-flex"
+      onPointerMove={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const tilt = ((event.clientX - rect.left) / rect.width - 0.5) * 14;
+        event.currentTarget.style.setProperty("--cat-tilt", `${tilt.toFixed(1)}deg`);
+      }}
+      onPointerLeave={(event) => event.currentTarget.style.removeProperty("--cat-tilt")}
+    >
+      <span aria-hidden="true" className="nav-cat">
+        <span className="nav-cat-open" />
+        <span className="nav-cat-blink" />
+      </span>
+    </Link>
+  );
+}
+
 export function Navbar() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
@@ -43,7 +63,6 @@ export function Navbar() {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Close the phone menu on navigation, Escape, or a tap anywhere outside it.
   useEffect(() => setIsOpen(false), [pathname]);
   useEffect(() => {
     if (!isOpen) return;
@@ -73,62 +92,71 @@ export function Navbar() {
         } ${hidden && !isOpen ? "max-md:-translate-y-full" : ""}`}
         aria-label="Primary"
       >
-        <Link
-          to="/"
-          aria-label={`Home (you are at ~${path})`}
-          className="focus-ring mono absolute left-5 max-w-[calc(100vw-140px)] truncate py-3 text-[12px] text-accent/[0.85] no-underline md:hidden"
-        >
-          ~{path}
-        </Link>
+        <div className="flex h-full w-full items-center justify-center px-[max(24px,4vw)]">
+          <div className="relative flex h-full w-full max-w-[1080px] items-center justify-center">
+            <Link
+              to="/"
+              aria-label={`Home (you are at ~${path})`}
+              className="focus-ring mono absolute left-0 max-w-[calc(100vw-140px)] truncate py-3 text-[12px] text-accent/[0.85] no-underline md:hidden"
+            >
+              ~{path}
+            </Link>
 
-        <div className="hidden items-center gap-6 md:flex">
-          {SECTION_LIST.map((item) => {
-            const isActive = item.href === activeHref;
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                to={item.href}
-                className={`focus-ring mono inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] no-underline transition-colors duration-150 ${
-                  isActive ? "text-accent" : "text-fg-3 hover:text-fg-1"
-                }`}
+            <Wordmark />
+
+            <div className="hidden items-center gap-6 md:flex">
+              {SECTION_LIST.map((item) => {
+                const isActive = item.href === activeHref;
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    className={`focus-ring mono inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] no-underline transition-colors duration-150 ${
+                      isActive ? "text-accent" : "text-fg-3 hover:text-fg-1"
+                    }`}
+                  >
+                    <Icon size={11} className={ICON_NUDGE} />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              aria-label="Open command palette (Ctrl+K)"
+              data-sound="open"
+              className="focus-ring mono absolute right-0 hidden cursor-pointer items-center gap-1.5 text-[11px] leading-none tracking-[0.1em] text-fg-4 transition-colors hover:text-accent md:inline-flex"
+            >
+              <Search size={12} aria-hidden="true" className="-translate-y-px" />
+              <span className="inline-block translate-y-[2px]">^K</span>
+            </button>
+
+            <div className="absolute right-0 flex items-center md:hidden">
+              <button
+                type="button"
+                onClick={openCommandPalette}
+                aria-label="Search pages and projects"
+                data-sound="open"
+                className={phoneButton}
               >
-                <Icon size={11} className={ICON_NUDGE} />
-                {item.label}
-              </Link>
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          onClick={openCommandPalette}
-          aria-label="Open command palette (Ctrl+K)"
-          className="focus-ring mono absolute right-5 hidden cursor-pointer text-[11px] tracking-[0.1em] text-fg-4 transition-colors hover:text-accent md:inline-flex"
-        >
-          ^K
-        </button>
-
-        <div className="absolute right-3 flex items-center md:hidden">
-          <button
-            type="button"
-            onClick={openCommandPalette}
-            aria-label="Search pages and projects"
-            className={phoneButton}
-          >
-            <Search size={17} />
-          </button>
-          <button
-            ref={toggleRef}
-            type="button"
-            aria-label="Toggle navigation"
-            aria-expanded={isOpen}
-            aria-controls="phone-menu"
-            onClick={() => setIsOpen((v) => !v)}
-            className={phoneButton}
-          >
-            {isOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
+                <Search size={17} />
+              </button>
+              <button
+                ref={toggleRef}
+                type="button"
+                aria-label="Toggle navigation"
+                aria-expanded={isOpen}
+                aria-controls="phone-menu"
+                onClick={() => setIsOpen((v) => !v)}
+                className={phoneButton}
+              >
+                {isOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            </div>
+          </div>
         </div>
       </nav>
 

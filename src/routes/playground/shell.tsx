@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { pageHead } from "@/components/layout/page";
+import { pageHead } from "@/lib/page-head";
 import { runShellCommand } from "@/features/playground/shell-commands";
+import { playSound } from "@/lib/sound";
 import type { ShellSegment } from "@/features/playground/shell-commands";
 
 export const Route = createFileRoute("/playground/shell")({
@@ -38,6 +39,7 @@ function ShellPage() {
 
   function submit(cmd: string) {
     const result = runShellCommand(cmd);
+    if (cmd.trim()) playSound("tap");
 
     if (result.clear) {
       setEntries([]);

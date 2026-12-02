@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { pageHead } from "@/components/layout/page";
+import { pageHead } from "@/lib/page-head";
 import { DataPage } from "@/components/ui/DataPage";
-import { PosterGrid, PosterGridSkeleton } from "@/features/interests/components/PosterGrid";
+import {
+  MediaCollection,
+  MediaGridSkeleton,
+} from "@/features/interests/components/MediaCollection";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { bookToDisplayItem } from "@/features/interests/display-item";
 import { getAllBooksData } from "@/server/literal/literal";
@@ -33,11 +36,11 @@ function ReadingPageSkeleton() {
     >
       <section className="mb-10">
         <SectionHeader label="./currently-reading" />
-        <PosterGridSkeleton count={4} />
+        <MediaGridSkeleton count={4} />
       </section>
       <section>
         <SectionHeader label="./finished" />
-        <PosterGridSkeleton count={10} />
+        <MediaGridSkeleton count={10} />
       </section>
     </DataPage.Skeleton>
   );
@@ -66,7 +69,8 @@ function ReadingPage() {
         <>
           <section className="mb-10">
             <SectionHeader label="./currently-reading" />
-            <PosterGrid
+            <MediaCollection
+              layout="grid"
               items={data.currentlyReading.map(bookToDisplayItem)}
               emptyTitle="Nothing being read"
               emptyDescription="No books currently in progress on Literal."
@@ -75,7 +79,8 @@ function ReadingPage() {
 
           <section>
             <SectionHeader label="./finished" />
-            <PosterGrid
+            <MediaCollection
+              layout="grid"
               items={data.finishedBooks.map(bookToDisplayItem)}
               emptyTitle="No finished books"
               emptyDescription="No finished books found on Literal."

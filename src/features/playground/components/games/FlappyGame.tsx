@@ -1,49 +1,38 @@
 import { useRef } from "react";
 import { GameOverlay, GameShell, ScoreLine } from "@/features/playground/components/GameShell";
-import {
-  BIRD_X,
-  flap,
-  GAP,
-  H,
-  newFlappy,
-  PIPE_W,
-  stepFlappy,
-  W,
-} from "@/features/playground/flappy-logic";
-import { useCanvasGame } from "@/features/playground/useCanvasGame";
+import { BIRD_X, GAP, H, PIPE_W, W, type FlappyState } from "@/features/playground/flappy-logic";
+import { createFlappyModel } from "@/features/playground/models/flappy";
+import { useGameCanvas, useGameSession } from "@/features/playground/game-session";
 
 export function FlappyGame() {
-  const game = useRef(newFlappy());
-
-  const { canvasRef, accentRef, phase, hud, playing, start } = useCanvasGame({
+  const model = useRef(createFlappyModel()).current;
+  const session = useGameSession(model, {
     driver: "raf",
-    step: () => {
-      const next = stepFlappy(game.current);
-      if (next === "over") return "over";
-      game.current = next;
-    },
-    redraw: draw,
-    hud: () => ({ score: game.current.score }),
+    draw: (state) => draw(state),
+  });
+  const { phase, hud, playing, start, dispatch } = session;
+  const { canvasRef, accentRef } = useGameCanvas({
+    aspect: H / W,
+    draw: () => draw(session.state),
   });
 
-  function draw() {
+  function draw(state: FlappyState) {
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
     const accent = accentRef.current;
-    const { y, pipes } = game.current;
+    const { y, pipes, vy } = state;
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = `rgb(${accent} / 0.45)`;
-    pipes.forEach((p) => {
-      ctx.fillRect(p.x, 0, PIPE_W, p.topH);
-      ctx.fillRect(p.x, p.topH + GAP, PIPE_W, H - p.topH - GAP);
+    pipes.forEach((pipe) => {
+      ctx.fillRect(pipe.x, 0, PIPE_W, pipe.topH);
+      ctx.fillRect(pipe.x, pipe.topH + GAP, PIPE_W, H - pipe.topH - GAP);
       ctx.fillStyle = `rgb(${accent} / 0.65)`;
-      ctx.fillRect(p.x - 3, p.topH - 10, PIPE_W + 6, 10);
-      ctx.fillRect(p.x - 3, p.topH + GAP, PIPE_W + 6, 10);
+      ctx.fillRect(pipe.x - 3, pipe.topH - 10, PIPE_W + 6, 10);
+      ctx.fillRect(pipe.x - 3, pipe.topH + GAP, PIPE_W + 6, 10);
       ctx.fillStyle = `rgb(${accent} / 0.45)`;
     });
-    // bird — tilts with velocity
-    const tilt = Math.max(-0.45, Math.min(0.9, game.current.vy * 0.075));
+    const tilt = Math.max(-0.45, Math.min(0.9, vy * 0.075));
     ctx.save();
     ctx.translate(BIRD_X, y);
     ctx.rotate(tilt);
@@ -74,14 +63,12 @@ export function FlappyGame() {
   }
 
   function play() {
-    start(() => {
-      game.current = newFlappy();
-    });
+    start();
+    canvasRef.current?.focus();
   }
 
-  // Space, click and tap all flap mid-run and (re)start otherwise.
   function act() {
-    if (playing()) game.current = flap(game.current);
+    if (playing) dispatch("flap");
     else play();
   }
 

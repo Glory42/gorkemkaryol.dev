@@ -9,7 +9,6 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-// No envelope on api.nasa.gov; api_key rides as a query param (DEMO_KEY fallback), off cache keys.
 const nasaClient = defineSource({
   envKeys: [],
   optionalEnvKeys: ["NASA_API_KEY"],
@@ -38,7 +37,6 @@ export interface Apod {
   hdUrl: string | null;
   thumbnailUrl: string | null;
   copyright: string | null;
-  /** The day's science.nasa.gov article. */
   pageUrl: string;
 }
 
@@ -80,7 +78,6 @@ function htmlToText(html: string): string {
     .trim();
 }
 
-// Drop the "Explanation:" label and the trailing "Tomorrow's picture" teaser.
 export function cleanApodExplanation(html: string): string {
   return htmlToText(html)
     .replace(/^Explanation:\s*/i, "")
@@ -88,7 +85,6 @@ export function cleanApodExplanation(html: string): string {
     .trim();
 }
 
-// Video days carry the player in basic_html: a YouTube iframe or a bare <source> file.
 export function apodVideoSrc(basicHtml: string): string | null {
   const match = basicHtml.match(/<(?:iframe|source)\b[^>]*\bsrc="([^"]+)"/i);
   return match ? decodeEntities(match[1]) : null;
@@ -132,7 +128,6 @@ export async function getApod(env: RuntimeEnv, ctx: SourceCtx): Promise<ServiceR
         ? apodDisplayUrl(hd)
         : pageUrl,
     hdUrl: isVideo ? null : hd,
-    // A video day's hdurl is its poster frame.
     thumbnailUrl: isVideo ? hd : null,
     copyright: htmlToText(post.copyright || post.credit || "") || null,
     pageUrl,

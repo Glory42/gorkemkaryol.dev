@@ -1,7 +1,7 @@
 import { createFileRoute, defer } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { pageHead } from "@/components/layout/page";
+import { pageHead } from "@/lib/page-head";
 import { DataSection } from "@/components/ui/DataSection";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { SmartImage } from "@/components/ui/SmartImage";

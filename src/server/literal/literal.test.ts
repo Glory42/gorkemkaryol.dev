@@ -109,7 +109,6 @@ const book = (id: string) => ({
   authors: [{ name: "Author" }],
 });
 
-// One canned body serves login and every read, since all Literal queries share one endpoint.
 function literalRuntime(over: Record<string, unknown> = {}) {
   return createInMemoryRuntime({
     responses: [

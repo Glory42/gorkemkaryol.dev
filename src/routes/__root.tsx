@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import {
   HeadContent,
@@ -12,50 +12,60 @@ import {
 } from "@tanstack/react-router";
 import { SignOff } from "@/components/layout/SignOff";
 import { Navbar } from "@/components/layout/Navbar";
+import { SoundEffects } from "@/components/layout/SoundEffects";
 import { CommandPalette } from "@/features/palette/CommandPalette";
-import { accentForPath, sectionAccentCss } from "@/lib/sections";
+import { animateFavicon } from "@/lib/favicon";
+import { accentForPath, sectionAccentCss, type SectionSlug } from "@/lib/sections";
+import { notFoundHead } from "@/lib/page-head";
 import { profile } from "@/lib/profile";
 import { OG_IMAGE, personJsonLd, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import appCss from "@/styles/app.css?url";
 
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
-    /** The route renders its own SignOff (e.g. inside a column) instead of the one below the page. */
     ownSignOff?: boolean;
   }
 }
 
 export const Route = createRootRoute({
-  head: () => ({
-    // Site-wide defaults; a route's pageHead() overrides the per-page title, description and URL.
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "color-scheme", content: "dark" },
-      { name: "theme-color", content: "#000000" },
-      { title: SITE_NAME },
-      { name: "description", content: SITE_DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { property: "og:site_name", content: SITE_NAME },
-      { property: "og:locale", content: "en_US" },
-      { property: "og:title", content: SITE_NAME },
-      { property: "og:description", content: SITE_DESCRIPTION },
-      { property: "og:image", content: OG_IMAGE.url },
-      { property: "og:image:width", content: String(OG_IMAGE.width) },
-      { property: "og:image:height", content: String(OG_IMAGE.height) },
-      { property: "og:image:alt", content: `${SITE_NAME}, ${profile.role}` },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: OG_IMAGE.url },
-      { "script:ld+json": personJsonLd },
-    ],
-    links: [
-      { rel: "preconnect", href: "https://image.tmdb.org" },
-      { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
-      { rel: "icon", href: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-    ],
-  }),
+  head: ({ matches }) => {
+    const missing = matches.find((match) => match.status === "notFound");
+    const override = missing ? notFoundHead(missing.pathname) : null;
+
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "color-scheme", content: "dark" },
+        { name: "theme-color", content: "#000000" },
+        ...(override
+          ? override.meta
+          : [
+              { title: SITE_NAME },
+              { name: "description", content: SITE_DESCRIPTION },
+              { property: "og:title", content: SITE_NAME },
+              { property: "og:description", content: SITE_DESCRIPTION },
+            ]),
+        { property: "og:type", content: "website" },
+        { property: "og:site_name", content: SITE_NAME },
+        { property: "og:locale", content: "en_US" },
+        { property: "og:image", content: OG_IMAGE.url },
+        { property: "og:image:width", content: String(OG_IMAGE.width) },
+        { property: "og:image:height", content: String(OG_IMAGE.height) },
+        { property: "og:image:alt", content: `${SITE_NAME}, ${profile.role}` },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: OG_IMAGE.url },
+        { "script:ld+json": personJsonLd },
+      ],
+      links: [
+        { rel: "preconnect", href: "https://image.tmdb.org" },
+        { rel: "stylesheet", href: appCss },
+        { rel: "icon", href: "/brand/favicon-me.png", type: "image/png", sizes: "64x64" },
+        { rel: "apple-touch-icon", href: "/brand/apple-touch-icon.png" },
+        ...(override?.links ?? []),
+      ],
+    };
+  },
   shellComponent: RootDocument,
   component: RootComponent,
 });
@@ -64,14 +74,29 @@ function RootComponent() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
-  const accent = accentForPath(pathname);
+  const notFound = useMatches({
+    select: (matches) => matches.some((match) => match.status === "notFound"),
+  });
+  const accent = notFound ? "playground" : accentForPath(pathname);
+  const previousAccent = useRef<SectionSlug | null>(null);
   const ownSignOff = useMatches({
     select: (matches) => matches.some((match) => match.staticData?.ownSignOff),
   });
 
-  // `data-accent` here is the SSR source of truth; mirror it to <html> for the page scrollbar.
   useEffect(() => {
     document.documentElement.dataset.accent = accent;
+
+    const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/png"]');
+    const previous = previousAccent.current;
+    previousAccent.current = accent;
+    if (!favicon) return;
+
+    if (!previous || previous === accent) {
+      favicon.href = `/brand/favicon-${accent}.png`;
+      return;
+    }
+
+    animateFavicon(favicon, previous, accent);
   }, [accent]);
 
   return (
@@ -83,7 +108,12 @@ function RootComponent() {
       <div className="flex-1 pt-[var(--nav-h)]">
         <Outlet />
       </div>
-      {!ownSignOff && <SignOff className="pb-12 pt-6" />}
+      {!ownSignOff && (
+        <div className="px-[max(24px,4vw)]">
+          <SignOff className="mx-auto max-w-[1080px] pt-6" />
+        </div>
+      )}
+      <SoundEffects />
       <CommandPalette />
     </div>
   );

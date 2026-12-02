@@ -4,7 +4,6 @@ export interface RuntimeEnv {
   LITERAL_EMAIL: string;
   LITERAL_PASSWORD: string;
   INTERIS_USERNAME: string;
-  /** Optional. `src/server/nasa/nasa.ts` falls back to "DEMO_KEY" when unset. */
   NASA_API_KEY: string;
 }
 
@@ -37,7 +36,6 @@ export function readRuntimeEnv(source: unknown): RuntimeEnv {
   };
 }
 
-// The one gate for required bindings: the narrowed env, or MISSING_ENV listing absent keys.
 export function requireEnv<K extends RuntimeEnvKey>(
   env: RuntimeEnv,
   keys: K[],

@@ -53,7 +53,6 @@ export async function getRepoReadmeData(
 
   if (!result.ok) return result;
 
-  // A missing repo usually arrives as NOT_FOUND from gql; a bare null means the same.
   const repository = result.data.repository;
   if (!repository) {
     return fail({

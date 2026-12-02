@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ExperienceRouteImport } from './routes/experience'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as ProjectsRouteRouteImport } from './routes/projects/route'
 import { Route as PlaygroundRouteRouteImport } from './routes/playground/route'
 import { Route as InterestsRouteRouteImport } from './routes/interests/route'
@@ -35,6 +36,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const ExperienceRoute = ExperienceRouteImport.update({
   id: '/experience',
   path: '/experience',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRouteRoute = ProjectsRouteRouteImport.update({
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/interests': typeof InterestsRouteRouteWithChildren
   '/playground': typeof PlaygroundRouteRouteWithChildren
   '/projects': typeof ProjectsRouteRouteWithChildren
+  '/$': typeof SplatRoute
   '/experience': typeof ExperienceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/interests/reading': typeof InterestsReadingRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/experience': typeof ExperienceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/interests/reading': typeof InterestsReadingRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/interests': typeof InterestsRouteRouteWithChildren
   '/playground': typeof PlaygroundRouteRouteWithChildren
   '/projects': typeof ProjectsRouteRouteWithChildren
+  '/$': typeof SplatRoute
   '/experience': typeof ExperienceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/interests/reading': typeof InterestsReadingRoute
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/interests'
     | '/playground'
     | '/projects'
+    | '/$'
     | '/experience'
     | '/sitemap.xml'
     | '/interests/reading'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$'
     | '/experience'
     | '/sitemap.xml'
     | '/interests/reading'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/interests'
     | '/playground'
     | '/projects'
+    | '/$'
     | '/experience'
     | '/sitemap.xml'
     | '/interests/reading'
@@ -230,6 +242,7 @@ export interface RootRouteChildren {
   InterestsRouteRoute: typeof InterestsRouteRouteWithChildren
   PlaygroundRouteRoute: typeof PlaygroundRouteRouteWithChildren
   ProjectsRouteRoute: typeof ProjectsRouteRouteWithChildren
+  SplatRoute: typeof SplatRoute
   ExperienceRoute: typeof ExperienceRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
@@ -248,6 +261,13 @@ declare module '@tanstack/react-router' {
       path: '/experience'
       fullPath: '/experience'
       preLoaderRoute: typeof ExperienceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -415,6 +435,7 @@ const rootRouteChildren: RootRouteChildren = {
   InterestsRouteRoute: InterestsRouteRouteWithChildren,
   PlaygroundRouteRoute: PlaygroundRouteRouteWithChildren,
   ProjectsRouteRoute: ProjectsRouteRouteWithChildren,
+  SplatRoute: SplatRoute,
   ExperienceRoute: ExperienceRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
 }

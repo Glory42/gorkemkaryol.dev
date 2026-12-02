@@ -4,7 +4,6 @@ export const GROUND_Y = 136;
 export const PLAYER_X = 48;
 export const PLAYER_W = 18;
 export const PLAYER_H = 22;
-/** Fixed simulation step, so speed doesn't change with the monitor's refresh rate. */
 export const FRAME_MS = 1000 / 60;
 
 const GRAVITY = 0.65;
@@ -14,24 +13,18 @@ const JUMP_BUFFER = 6;
 const START_SPEED = 5.5;
 const MAX_SPEED = 12;
 const SPEED_GAIN = 0.00035;
-/** Distance before dropped packets start flying in. */
 const PACKETS_FROM = 1500;
 const HIT_INSET = 3;
 
-// `lift` is the gap between an obstacle's bottom and the ground: 0 = firewall, > 0 = packet.
 export type Obstacle = { x: number; w: number; h: number; lift: number };
 
 export interface RunnerState {
-  /** Player's height above the ground. */
   lift: number;
-  /** Upward velocity. */
   vy: number;
   speed: number;
   distance: number;
   obstacles: Obstacle[];
-  /** Pixels left until the next obstacle spawns. */
   gap: number;
-  /** Frames a jump pressed mid-air stays queued for the landing. */
   buffer: number;
 }
 
@@ -51,13 +44,11 @@ export const runnerScore = (state: RunnerState): number => Math.floor(state.dist
 
 const grounded = (state: RunnerState): boolean => state.lift === 0 && state.vy === 0;
 
-/** Jump from the ground, or queue one if pressed just before landing. */
 export function jump(state: RunnerState): RunnerState {
   if (grounded(state)) return { ...state, vy: JUMP_VEL, buffer: 0 };
   return { ...state, buffer: JUMP_BUFFER };
 }
 
-/** Letting go early cuts the climb short, for a small hop. */
 export function releaseJump(state: RunnerState): RunnerState {
   return state.vy > JUMP_CUT ? { ...state, vy: JUMP_CUT } : state;
 }
@@ -65,7 +56,6 @@ export function releaseJump(state: RunnerState): RunnerState {
 function spawn(distance: number, rand: () => number): Obstacle {
   const x = W + 10;
   if (distance > PACKETS_FROM && rand() < 0.25) {
-    // High packets pass over a standing player; low ones have to be jumped.
     const lift = rand() < 0.5 ? PLAYER_H + 6 : 8;
     return { x, w: 22, h: 12, lift };
   }
@@ -81,7 +71,6 @@ export function hits(lift: number, o: Obstacle): boolean {
   return right > o.x && left < o.x + o.w && top > o.lift && bottom < o.lift + o.h;
 }
 
-// One frame: jump physics, speed ramp, scroll and spawn obstacles, die on contact.
 export function stepRunner(
   state: RunnerState,
   rand: () => number = Math.random,

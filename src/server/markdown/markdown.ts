@@ -9,7 +9,6 @@ const ALERT_TITLES: Record<string, string> = {
   CAUTION: "Caution",
 };
 
-// GitHub-style heading slug: lowercase, punctuation dropped, spaces to hyphens.
 function slugify(text: string): string {
   return text
     .toLowerCase()
@@ -40,7 +39,6 @@ function buildMarked(
     ) {
       return href;
     }
-    // No repo context (hand-authored page): nothing to resolve a relative path against.
     if (!owner || !repo) return href;
     const clean = href.replace(/^\.\//, "");
     return isImage ? `${rawBase}/${clean}` : `${blobBase}/${clean}`;
@@ -48,7 +46,6 @@ function buildMarked(
 
   const instance = new Marked();
 
-  // Stable heading ids so a README's own TOC links can scroll; duplicates get -1, -2.
   const slugCounts = new Map<string, number>();
   function uniqueSlug(text: string): string {
     const base = slugify(text) || "section";
@@ -60,7 +57,6 @@ function buildMarked(
   instance.use({
     renderer: {
       heading({ tokens, depth }) {
-        // Slug the rendered text so `## [Title](url)` still becomes `title`, like GitHub.
         const inner = this.parser.parseInline(tokens);
         const id = escapeAttr(uniqueSlug(inner));
         return `<h${depth} id="${id}">${inner}</h${depth}>\n`;
@@ -83,13 +79,11 @@ function buildMarked(
         const src = escapeAttr(resolveUrl(href ?? "", true));
         const alt = escapeAttr(text ?? "");
         const titleAttr = title ? ` title="${escapeAttr(title)}"` : "";
-        // Known dimensions reserve the image's space, so the page doesn't jump as it loads.
         const size = imageSize?.(href ?? "");
         const sizeAttrs = size ? ` width="${size.width}" height="${size.height}"` : "";
         return `<img src="${src}" alt="${alt}"${titleAttr}${sizeAttrs} loading="lazy" />`;
       },
       link({ href, title, tokens }) {
-        // Render inner tokens so `[![badge](img)](url)` keeps its image instead of raw markdown.
         const inner = this.parser.parseInline(tokens);
         if (!isSafeUrl(href ?? "")) return inner;
         const resolved = resolveUrl(href ?? "", false);
@@ -111,13 +105,11 @@ export interface MarkdownResult {
   hadError: boolean;
 }
 
-// Repo coordinates for resolving relative links; omit for hand-authored pages.
 export interface MarkdownContext {
   owner?: string;
   repo?: string;
   branch?: string;
   repoUrl?: string;
-  /** Pixel size of an image by its markdown src, when known. */
   imageSize?: (src: string) => { width: number; height: number } | undefined;
 }
 

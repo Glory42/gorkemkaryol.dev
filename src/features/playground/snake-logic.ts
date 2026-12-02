@@ -8,7 +8,6 @@ export type Pt = { x: number; y: number };
 export interface SnakeState {
   snake: Pt[];
   dir: Dir;
-  /** The turn queued for the next step; applied once, so a fast double-turn can't reverse. */
   next: Dir;
   food: Pt;
   score: number;
@@ -40,12 +39,10 @@ export function newSnake(mode: Mode, rand: () => number = Math.random): SnakeSta
   return { snake, dir: "R", next: "R", food: randFood(snake, rand), score: 0, mode };
 }
 
-/** Queue a turn; turning straight back into the body is ignored. */
 export function turn(state: SnakeState, dir: Dir): SnakeState {
   return OPPOSITE[dir] === state.dir ? state : { ...state, next: dir };
 }
 
-// One tick: move, die on a wall (walls mode) or the body, grow on food, else drop the tail.
 export function stepSnake(
   state: SnakeState,
   rand: () => number = Math.random,

@@ -9,12 +9,12 @@ import {
 import type { SourceCtx } from "@/server/common/source";
 import {
   getGithubProjects,
-  getGithubShowcase,
   META_TOPICS,
   type GithubContributionCalendar,
   type GithubProject,
 } from "@/server/github/github";
 import { getRepoReadmeData } from "@/server/github/repo-readme";
+import { readmeHeadings, type ReadmeHeading } from "@/features/projects/readme-toc";
 import { renderMarkdownToHTML } from "@/server/markdown/markdown";
 import { PROJECT_IMAGE_SIZES } from "@/features/projects/content/image-sizes";
 import {
@@ -23,29 +23,23 @@ import {
   type ManualProject,
 } from "@/features/projects/manual-projects";
 
-/** Everything a project card renders, whether it came from GitHub or was written by hand. */
 export interface ProjectCard {
-  /** Display name and the `/projects/$slug` key. */
   name: string;
   kind: "github" | "manual";
   description: string;
   live: string | null;
   code: string | null;
   language: string | null;
-  /** Topics minus list topics and case-insensitive repeats, including one of the language. */
   tags: string[];
   stars: number;
 }
 
-// Manual cards always show; a GitHub outage degrades to `githubError` beside them.
-export interface ProjectsView {
-  username: string | null;
+export interface ProjectCatalog {
   featured: ProjectCard[];
   showcase: ProjectCard[];
   contributed: ProjectCard[];
   contributions: GithubContributionCalendar | null;
   githubError: ServiceError | null;
-  /** Every project with a page, for the sitemap and the palette. */
   slugs: string[];
 }
 
@@ -86,27 +80,26 @@ function manualCard(project: ManualProject): ProjectCard {
   };
 }
 
-function view(
+function catalog(
   lists: Pick<
-    ProjectsView,
-    "username" | "featured" | "showcase" | "contributed" | "contributions" | "githubError"
+    ProjectCatalog,
+    "featured" | "showcase" | "contributed" | "contributions" | "githubError"
   >,
-): ProjectsView {
+): ProjectCatalog {
   const all = [...lists.featured, ...lists.showcase, ...lists.contributed];
   return { ...lists, slugs: [...new Set(all.map((card) => card.name))] };
 }
 
-export async function getProjects(
+export async function getProjectCatalog(
   env: RuntimeEnv,
   ctx: SourceCtx,
-): Promise<ServiceResult<ProjectsView>> {
+): Promise<ServiceResult<ProjectCatalog>> {
   const manualCards = manualProjects.map(manualCard);
   const github = publicResult(await getGithubProjects(env, ctx));
 
   if (!github.ok) {
     return ok(
-      view({
-        username: null,
+      catalog({
         featured: [],
         showcase: [],
         contributed: manualCards,
@@ -117,8 +110,7 @@ export async function getProjects(
   }
 
   return ok(
-    view({
-      username: github.data.username,
+    catalog({
       featured: github.data.featured.map(githubCard),
       showcase: github.data.showcase.map(githubCard),
       contributed: [...manualCards, ...github.data.contributed.map(githubCard)],
@@ -128,22 +120,12 @@ export async function getProjects(
   );
 }
 
-// The home strip only needs the showcase list; skipping the overview query's
-// calendar and other lists keeps a cold first paint fast.
-export async function getShowcaseProjects(
-  env: RuntimeEnv,
-  ctx: SourceCtx,
-): Promise<ServiceResult<ProjectCard[]>> {
-  const result = await getGithubShowcase(env, ctx);
-  return result.ok ? ok(result.data.map(githubCard)) : result;
-}
-
 export interface ProjectReadme {
   kind: "github" | "manual";
   title: string;
-  /** GitHub repo URL, or the live product URL for a manual project. */
   url: string;
   html: string;
+  headings: ReadmeHeading[];
   hadError: boolean;
 }
 
@@ -162,6 +144,7 @@ export async function getProjectReadme(
       title: manual.name,
       url: manual.live,
       html,
+      headings: readmeHeadings(html),
       hadError,
     });
   }
@@ -188,6 +171,7 @@ export async function getProjectReadme(
     title: result.data.repo,
     url: result.data.repoUrl,
     html,
+    headings: readmeHeadings(html),
     hadError,
   });
 }

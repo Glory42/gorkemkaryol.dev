@@ -21,7 +21,8 @@ describe("places", () => {
     expect(places.find((p) => p.href === "/interests/reading")?.label).toBe("~/interests/reading");
   });
 
-  it("marks playground entries as toys and leaves 'soon' ones out", () => {
+  it("marks experiments as toys and leaves 'soon' ones out", () => {
+    expect(places.find((p) => p.href === "/playground")?.kind).toBe("toy");
     expect(places.find((p) => p.href === "/playground/games")?.kind).toBe("toy");
     expect(places.some((p) => p.href.endsWith("/typing"))).toBe(false);
   });
@@ -29,7 +30,7 @@ describe("places", () => {
 
 describe("sectionDirs", () => {
   it("lists every section but home", () => {
-    expect(sectionDirs).toEqual(["projects", "experience", "interests", "playground"]);
+    expect(sectionDirs).toEqual(["projects", "experience", "interests"]);
   });
 });
 

@@ -33,7 +33,6 @@ interface JsonRequestOptions {
   body?: unknown;
   timeoutMs?: number;
   retries?: number;
-  /** Transport seam. Defaults to the Workers `fetch` global; tests inject a fake. */
   http?: HttpPort;
 }
 
@@ -70,7 +69,6 @@ type Unwrapped<T> = {
   [K in keyof T]: T[K] extends Promise<ServiceResult<infer R>> ? R : never;
 };
 
-// Await several results at once; the first failure in key order wins.
 export async function allOk<T extends Record<string, Promise<ServiceResult<unknown>>>>(
   pending: T,
 ): Promise<ServiceResult<Unwrapped<T>>> {
@@ -85,7 +83,6 @@ export async function allOk<T extends Record<string, Promise<ServiceResult<unkno
   return ok(data as Unwrapped<T>);
 }
 
-// Surface a missing-binding error on the same channel as transport errors.
 export function envFail<T>(error: ValidationError): ServiceResult<T> {
   return fail({
     code: error.code,

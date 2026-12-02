@@ -6,6 +6,10 @@
 @import "@fontsource/sora/500.css";
 @import "@fontsource/sora/600.css";
 @import "@fontsource/sora/700.css";
+@import "@fontsource/newsreader/300.css";
+@import "@fontsource/newsreader/300-italic.css";
+@import "@fontsource/newsreader/400.css";
+@import "@fontsource/newsreader/400-italic.css";
 @import "./tokens.css";
 
 @tailwind base;
@@ -40,7 +44,7 @@ a {
 
 html {
   scrollbar-width: thin;
-  /* Firefox reads this off <html> (stays default); Chrome/Safari use the synced ::-webkit rules. */
+
   scrollbar-color: rgb(var(--accent-rgb) / 0.25) transparent;
 }
 
@@ -77,9 +81,96 @@ html {
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }
 
+.display {
+  font-family: "Newsreader", Georgia, Cambria, serif;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.serif {
+  font-family: "Newsreader", Georgia, Cambria, serif;
+}
+
 .focus-ring:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.nav-cat {
+  position: relative;
+  width: 32px;
+  height: 36px;
+  flex: none;
+  color: rgb(var(--accent-rgb));
+  animation: nav-cat-bob 3.8s ease-in-out infinite;
+  transition: transform 180ms ease;
+}
+
+.nav-wordmark:hover .nav-cat,
+.nav-wordmark:focus-visible .nav-cat {
+  animation: none;
+  transform: translateY(-1px) rotate(var(--cat-tilt, 0deg));
+}
+
+.nav-wordmark:active .nav-cat {
+  transform: translateY(1px) scale(0.94);
+}
+
+.nav-cat-open,
+.nav-cat-blink {
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  -webkit-mask: url("/brand/cat-mascot.png") center / contain no-repeat;
+  mask: url("/brand/cat-mascot.png") center / contain no-repeat;
+}
+
+.nav-cat-open {
+  animation: nav-cat-open 7s infinite;
+}
+
+.nav-cat-blink {
+  opacity: 0;
+  -webkit-mask-image: url("/brand/cat-mascot-blink.png");
+  mask-image: url("/brand/cat-mascot-blink.png");
+  animation: nav-cat-closed 7s infinite;
+}
+
+@keyframes nav-cat-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes nav-cat-open {
+  0%,
+  90%,
+  94%,
+  100% {
+    opacity: 1;
+  }
+  91%,
+  93% {
+    opacity: 0;
+  }
+}
+
+@keyframes nav-cat-closed {
+  0%,
+  90%,
+  94%,
+  100% {
+    opacity: 0;
+  }
+  91%,
+  93% {
+    opacity: 1;
+  }
 }
 
 .skip-link {
@@ -168,7 +259,6 @@ html {
 }
 
 .readme-prose img {
-  /* Inline so README badge rows sit side by side; Preflight makes every img a block. */
   display: inline-block;
   vertical-align: middle;
   max-width: 100%;
@@ -221,7 +311,6 @@ html {
   color: rgba(255, 255, 255, 0.7);
 }
 
-/* README raw HTML centres hero images and captions with the legacy align attribute. */
 .readme-prose [align="center"] {
   text-align: center;
 }
@@ -293,7 +382,6 @@ html {
   animation: rise-in-down 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Overlays are the only thing that still fades: they appear above content. */
 .animate-overlay-in {
   animation: fade-in 180ms ease-out both;
 }
@@ -304,7 +392,6 @@ html {
   animation: fade-in-scale 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Stagger delays — pair with an .animate-* class on the same element. */
 .delay-50 {
   animation-delay: 50ms;
 }
@@ -324,7 +411,6 @@ html {
   animation-delay: 400ms;
 }
 
-/* Auto-stagger children — siblings cascade in on mount, no JS orchestration. */
 .stagger > * {
   animation: rise-in 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -421,14 +507,12 @@ html {
   }
 }
 
-/* Home spacing grows with screen height, capped so it never gets airy: 27/12/10px up to ~900px tall, 36/16/13px from ~1200px. */
 .home-grid {
   --home-gap: clamp(27px, 3vh, 36px);
   --home-gap-sm: clamp(12px, 1.35vh, 16px);
   --home-gap-row: clamp(10px, 1.1vh, 13px);
 }
 
-/* Grows a small link's tappable area to about 24px tall without moving anything. */
 .tap-target {
   position: relative;
 }
@@ -438,7 +522,6 @@ html {
   inset: -6px -4px;
 }
 
-/* Visible gaps equal --home-gap; 7px is the half-leading of the 12-14px lines either side. */
 .home-heading {
   margin-bottom: calc(var(--home-gap) - 7px);
 }
@@ -451,5 +534,29 @@ html {
   .home-panel {
     position: sticky;
     top: calc(var(--nav-h) + var(--page-pt));
+  }
+}
+
+.ascii-signal-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 100%, rgb(var(--accent-rgb) / 0.12), transparent 68%);
+  pointer-events: none;
+}
+
+.ascii-signal-fade {
+  filter: drop-shadow(0 0 20px rgb(var(--accent-rgb) / 0.18));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+}
+
+.ascii-signal-canvas {
+  height: auto;
+}
+
+@media (max-height: 900px) {
+  .contribution-graph svg {
+    height: 128px;
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getProjects, getProjectReadme } from "@/features/projects/projects";
+import { getProjectCatalog, getProjectReadme } from "@/features/projects/projects";
 import { manualProjects } from "@/features/projects/manual-projects";
 import { createInMemoryRuntime } from "@/server/common/runtime";
 import { sourceCtx } from "@/server/common/source";
@@ -58,14 +58,14 @@ function ctxWith(body: unknown, calls: string[] = []) {
 }
 
 async function loadProjects(body: unknown = overviewBody) {
-  const result = await getProjects(ENV, ctxWith(body));
-  if (!result.ok) throw new Error("getProjects never fails outright");
+  const result = await getProjectCatalog(ENV, ctxWith(body));
+  if (!result.ok) throw new Error("getProjectCatalog never fails outright");
   return result.data;
 }
 
 const manualNames = manualProjects.map((p) => p.name);
 
-describe("getProjects", () => {
+describe("getProjectCatalog", () => {
   it("leads the contributed column with manual cards, then GitHub repos", async () => {
     const view = await loadProjects();
     const names = view.contributed.map((p) => p.name);
@@ -123,6 +123,7 @@ describe("getProjectReadme", () => {
     expect(result.data.url).toBe("https://gathin.com");
     expect(result.data.hadError).toBe(false);
     expect(result.data.html.length).toBeGreaterThan(0);
+    expect(result.data.headings.length).toBeGreaterThan(0);
     expect(calls).toHaveLength(0);
   });
 

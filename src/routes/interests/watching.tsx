@@ -1,11 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { pageHead } from "@/components/layout/page";
+import { pageHead } from "@/lib/page-head";
 import { DataPage, PageFrame } from "@/components/ui/DataPage";
 import { ResultSection } from "@/components/ui/DataSection";
 import { TerminalTabs } from "@/components/ui/TerminalTabs";
-import { PosterGrid, PosterGridSkeleton } from "@/features/interests/components/PosterGrid";
+import {
+  MediaCollection,
+  MediaGridSkeleton,
+} from "@/features/interests/components/MediaCollection";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import {
   currentlyWatchingToDisplayItem,
@@ -22,7 +25,6 @@ import {
 } from "@/server/interis/interis";
 import { runSources } from "@/server/common/page-data";
 
-// Three Interis reads that fail independently, folded into one round-trip.
 const getWatchingPageDataServerFn = createServerFn({ method: "GET" }).handler(() =>
   runSources({
     currentlyWatching: (env, ctx) => getCurrentlyWatchingSerials(env, ctx, 30),
@@ -56,12 +58,12 @@ function WatchingPageSkeleton() {
     >
       <section className="mb-10">
         <SectionHeader label="./currently-watching" />
-        <PosterGridSkeleton count={4} />
+        <MediaGridSkeleton count={4} />
       </section>
 
       <section>
         <SectionHeader label="./watched" />
-        <PosterGridSkeleton count={10} />
+        <MediaGridSkeleton count={10} />
       </section>
     </DataPage.Skeleton>
   );
@@ -80,7 +82,8 @@ function WatchedSection({ media }: { media: WatchedMedia }) {
         onChange={setFilter}
         className="mb-6"
       />
-      <PosterGrid
+      <MediaCollection
+        layout="grid"
         items={items}
         emptyTitle="Nothing here yet"
         emptyDescription="No watched titles found for this filter."
@@ -108,7 +111,8 @@ function WatchingPage() {
       {currentlyWatching.ok && currentlyWatching.data.length > 0 && (
         <section className="mb-10">
           <SectionHeader label="./currently-watching" />
-          <PosterGrid
+          <MediaCollection
+            layout="grid"
             items={currentlyWatching.data.map(currentlyWatchingToDisplayItem)}
             emptyTitle="Nothing in progress"
             emptyDescription="No serials currently being watched on Interis."

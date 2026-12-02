@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { pageHead } from "@/components/layout/page";
+import { pageHead } from "@/lib/page-head";
 import { EMPTY_EDGE_INFO, getEdgeInfo } from "@/server/edge/edge";
 import { runSource } from "@/server/common/page-data";
 
@@ -18,7 +18,6 @@ export const Route = createFileRoute("/playground/whoami")({
   component: WhoamiPage,
 });
 
-// Label padded with dot leaders to line the values up, sysinfo-style.
 function pad(label: string): string {
   return `${label} ${".".repeat(Math.max(3, 15 - label.length))}`;
 }

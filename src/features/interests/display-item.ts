@@ -1,4 +1,4 @@
-import { INTERIS_BASE, TMDB_IMAGE_BASE } from "@/features/interests/content";
+import { INTERIS_BASE, TMDB_IMAGE_BASE, type AlbumItem } from "@/features/interests/content";
 import type {
   CurrentlyWatchingSerial,
   InterisProfile,
@@ -9,7 +9,6 @@ import type {
 } from "@/server/interis/interis";
 import type { LiteralBook } from "@/server/literal/literal";
 
-// The one render shape behind ShelfList and PosterGrid; this module maps wire types onto it.
 export interface DisplayItem {
   id: string | number;
   title: string;
@@ -30,6 +29,17 @@ export function bookToDisplayItem(book: LiteralBook): DisplayItem {
     subtitle: book.authors[0]?.name ?? null,
     imageUrl: book.cover || null,
     href: `https://literal.club/book/${book.slug}`,
+    progressPercent: null,
+  };
+}
+
+export function albumToDisplayItem(album: AlbumItem): DisplayItem {
+  return {
+    id: album.title,
+    title: album.title,
+    subtitle: album.artist,
+    imageUrl: album.image,
+    href: album.url ?? null,
     progressPercent: null,
   };
 }
@@ -89,7 +99,6 @@ export const WATCHED_FILTERS = [
 
 export type WatchedFilter = (typeof WATCHED_FILTERS)[number]["id"];
 
-// Series and films merged newest-first, narrowed by `filter`, each through its own adapter.
 export function watchedItems(media: WatchedMedia, filter: WatchedFilter): DisplayItem[] {
   const entries: (WatchedSerial | WatchedMovie)[] = [
     ...(filter === "films" ? [] : media.serials),

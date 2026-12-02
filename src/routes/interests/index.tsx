@@ -1,25 +1,28 @@
-import { createFileRoute, defer } from "@tanstack/react-router";
+import { createFileRoute, defer, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { BookOpen, Film, Music, Tv } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { PageShell } from "@/components/layout/PageShell";
-import { pageHead, TerminalPrompt } from "@/components/layout/page";
+import { BookOpen, Disc3, Film, Tv } from "lucide-react";
+import { pageHead } from "@/lib/page-head";
 import { DataSection } from "@/components/ui/DataSection";
-import { SkeletonBlock, SkeletonLine } from "@/components/ui/Skeleton";
+import { PageFrame } from "@/components/ui/DataPage";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { SkeletonLine } from "@/components/ui/Skeleton";
 import { StatusPanel } from "@/components/ui/StatusPanel";
-import { ShelfList } from "@/features/interests/components/ShelfList";
-import { SmartImage } from "@/components/ui/SmartImage";
-import { favoriteBands, interestsIntro } from "@/features/interests/content";
+import { favoriteAlbums, interestsIntro } from "@/features/interests/content";
+import {
+  MediaCollection,
+  MediaShelfSkeleton,
+} from "@/features/interests/components/MediaCollection";
+import { LibraryLabel, LibrarySection } from "@/features/interests/components/LibrarySection";
 import { getReadingNow, getWatchingNow } from "@/features/interests/currently";
 import {
+  albumToDisplayItem,
   bookToDisplayItem,
   top4ToDisplayItem,
-  watchStatsLabel,
 } from "@/features/interests/display-item";
+import { playgroundEntries } from "@/features/playground/registry";
 import { getInterisData } from "@/server/interis/interis";
 import { getFavoriteBooks } from "@/server/literal/literal";
 import { runSource } from "@/server/common/page-data";
-import { SectionHeader } from "@/components/ui/SectionHeader";
 
 const getReadingServerFn = createServerFn({ method: "GET" }).handler(() =>
   runSource(getReadingNow),
@@ -39,7 +42,11 @@ const getWatchingServerFn = createServerFn({ method: "GET" }).handler(() =>
 
 export const Route = createFileRoute("/interests/")({
   head: () =>
-    pageHead("Interests", "Favorites and currently reading shelf from Literal.", "/interests"),
+    pageHead(
+      "Interests",
+      "Currently reading and watching, plus favorite films, series, albums, and books.",
+      "/interests",
+    ),
   loader: () => ({
     reading: defer(getReadingServerFn()),
     favoriteBooks: defer(getFavoriteBooksServerFn()),
@@ -49,198 +56,206 @@ export const Route = createFileRoute("/interests/")({
   component: InterestsPage,
 });
 
-function SubLabel({ label, icon: Icon }: { label: string; icon: LucideIcon }) {
-  return (
-    <div className="mono mb-3 flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-accent/[0.6]">
-      <Icon size={10} />
-      {label}
-    </div>
-  );
-}
-
-function SkeletonItem() {
-  return (
-    <div className="flex items-center gap-3 py-3">
-      <div className="image-shimmer h-[52px] w-[36px] shrink-0" />
-      <div className="flex-1 space-y-2">
-        <SkeletonLine className="h-2.5 w-3/4" />
-        <SkeletonBlock className="h-2 w-1/2 rounded" />
-      </div>
-    </div>
-  );
-}
-
-function SectionLoading() {
-  return (
-    <div className="flex flex-col">
-      <SkeletonItem />
-      <div className="h-px bg-[rgba(255,255,255,0.04)]" />
-      <SkeletonItem />
-    </div>
-  );
-}
-
 function InterestsPage() {
   const { reading, favoriteBooks, interis, watching } = Route.useLoaderData();
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-[900px]">
-        <TerminalPrompt cmd="ls ./interests" className="mb-2" />
-
+    <PageFrame cmd="ls ./interests">
+      <p className="mono mb-6 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-fg-4">
+        {["reading", "watching", "films", "series", "albums", "books", "playground"].map((item) => (
+          <span key={item}>{item}/</span>
+        ))}
+      </p>
+      <div className="mb-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+        <p className="text-[13px] leading-[1.8] text-fg-2">{interestsIntro}</p>
         <DataSection
           promise={interis}
-          fallback={<SkeletonLine className="mb-3 h-2.5 w-40 animate-pulse" />}
-          renderError={() => <div className="mb-3" />}
+          fallback={
+            <div className="flex flex-col gap-3 border-t border-[rgba(255,255,255,0.06)] pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+              <div className="flex gap-8">
+                <SkeletonLine className="h-10 w-16" />
+                <SkeletonLine className="h-10 w-16" />
+              </div>
+              <SkeletonLine className="h-2 w-28" />
+            </div>
+          }
+          renderError={() => null}
         >
           {(data) => (
-            <p className="mono mb-3 text-[11px] text-accent/[0.6]">
-              {watchStatsLabel(data.profile.stats)}
-            </p>
+            <div className="flex flex-col gap-3 border-t border-[rgba(255,255,255,0.06)] pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+              <dl className="mono flex items-end gap-8">
+                <div className="flex flex-col-reverse gap-1">
+                  <dt className="text-[10px] uppercase tracking-[0.18em] text-fg-3">films</dt>
+                  <dd className="m-0 text-[28px] leading-none text-fg-1">
+                    {data.profile.stats.movieCount}
+                  </dd>
+                </div>
+                <div className="flex flex-col-reverse gap-1">
+                  <dt className="text-[10px] uppercase tracking-[0.18em] text-fg-3">series</dt>
+                  <dd className="m-0 text-[28px] leading-none text-fg-1">
+                    {data.profile.stats.serialEntryCount}
+                  </dd>
+                </div>
+              </dl>
+              <a
+                href="https://interis.gorkemkaryol.dev"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mono w-fit text-[10px] text-fg-4 no-underline transition-colors hover:text-accent"
+              >
+                tracked on interis ↗
+              </a>
+            </div>
           )}
         </DataSection>
+      </div>
 
-        {interestsIntro && (
-          <p className="mb-6 text-[13px] leading-[1.75] text-fg-3">{interestsIntro}</p>
-        )}
+      <section className="mb-12">
+        <SectionHeader label="./favorites" className="mb-4" />
+        <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <DataSection
+            promise={interis}
+            fallback={
+              <>
+                <div>
+                  <LibraryLabel label="Films" icon={Film} />
+                  <MediaShelfSkeleton />
+                </div>
+                <div>
+                  <LibraryLabel label="Series" icon={Tv} />
+                  <MediaShelfSkeleton />
+                </div>
+              </>
+            }
+            renderError={(error) => (
+              <div className="sm:col-span-2 lg:col-span-4">
+                <StatusPanel tone="error" title="Interis API Unavailable" error={error} />
+              </div>
+            )}
+          >
+            {(data) => (
+              <>
+                <div>
+                  <LibraryLabel label="Films" icon={Film} />
+                  <MediaCollection
+                    layout="shelf"
+                    items={data.movie.slice(0, 2).map(top4ToDisplayItem)}
+                    emptyTitle="No picks added yet"
+                    emptyDescription="No top films added on Interis."
+                  />
+                </div>
+                <div>
+                  <LibraryLabel label="Series" icon={Tv} />
+                  <MediaCollection
+                    layout="shelf"
+                    items={data.serial.slice(0, 2).map(top4ToDisplayItem)}
+                    emptyTitle="No picks added yet"
+                    emptyDescription="No top series added on Interis."
+                  />
+                </div>
+              </>
+            )}
+          </DataSection>
 
-        <div className="flex flex-col gap-8 md:flex-row md:gap-10">
-          <div className="w-full md:w-[200px] md:shrink-0">
-            <SectionHeader label="./interests/reading" more="/interests/reading" className="mb-3" />
-            <DataSection
+          <div>
+            <LibraryLabel label="Albums" icon={Disc3} />
+            <MediaCollection
+              layout="shelf"
+              items={favoriteAlbums.map(albumToDisplayItem)}
+              emptyTitle="No albums added yet"
+              emptyDescription="No favorite albums added yet."
+            />
+          </div>
+
+          <LibrarySection
+            label="Books"
+            icon={BookOpen}
+            promise={favoriteBooks}
+            skeleton={<MediaShelfSkeleton />}
+            errorTitle="Literal API Unavailable"
+          >
+            {(books) => (
+              <MediaCollection
+                layout="shelf"
+                items={books.map(bookToDisplayItem)}
+                emptyTitle="No books found"
+                emptyDescription="No favorite books found on Literal."
+              />
+            )}
+          </LibrarySection>
+        </div>
+      </section>
+
+      <section className="mb-12">
+        <SectionHeader label="./now" className="mb-4" />
+        <div className="grid gap-6 md:grid-cols-2 md:gap-0 md:divide-x md:divide-[rgba(255,255,255,0.06)]">
+          <div className="md:pr-8">
+            <LibrarySection
+              label="Reading"
+              icon={BookOpen}
+              more="/interests/reading"
               promise={reading}
-              fallback={<SectionLoading />}
+              skeleton={<MediaShelfSkeleton />}
               errorTitle="Literal API Unavailable"
             >
               {(items) => (
-                <ShelfList
+                <MediaCollection
+                  layout="shelf"
                   items={items}
                   emptyTitle="No books found"
                   emptyDescription="No books currently in progress on Literal."
                 />
               )}
-            </DataSection>
-
-            <div className="mt-4">
-              <SectionHeader
-                label="./interests/watching"
-                more="/interests/watching"
-                className="mb-3"
-              />
-              <DataSection
-                promise={watching}
-                fallback={<SectionLoading />}
-                errorTitle="Interis API Unavailable"
-              >
-                {(items) => (
-                  <ShelfList
-                    items={items}
-                    emptyTitle="Nothing in progress"
-                    emptyDescription="No serials currently being watched on Interis."
-                  />
-                )}
-              </DataSection>
-            </div>
+            </LibrarySection>
           </div>
 
-          <div className="min-w-0 flex-1">
-            <SectionHeader label="./interests/favorites" className="mb-3" />
-
-            <div className="grid grid-cols-2 gap-4 sm:gap-6">
-              <DataSection
-                promise={interis}
-                fallback={
-                  <>
-                    <div>
-                      <SubLabel label="Films" icon={Film} />
-                      <SectionLoading />
-                    </div>
-                    <div>
-                      <SubLabel label="Series" icon={Tv} />
-                      <SectionLoading />
-                    </div>
-                  </>
-                }
-                renderError={(error) => (
-                  <div className="col-span-2">
-                    <StatusPanel tone="error" title="Interis API Unavailable" error={error} />
-                  </div>
-                )}
-              >
-                {(data) => (
-                  <>
-                    <div>
-                      <SubLabel label="Films" icon={Film} />
-                      <ShelfList
-                        items={data.movie.slice(0, 2).map(top4ToDisplayItem)}
-                        emptyTitle="No picks added yet"
-                        emptyDescription="No top films added on Interis."
-                      />
-                    </div>
-                    <div>
-                      <SubLabel label="Series" icon={Tv} />
-                      <ShelfList
-                        items={data.serial.slice(0, 2).map(top4ToDisplayItem)}
-                        emptyTitle="No picks added yet"
-                        emptyDescription="No top series added on Interis."
-                      />
-                    </div>
-                  </>
-                )}
-              </DataSection>
-
-              <div>
-                <SubLabel label="Bands" icon={Music} />
-                <div className="stagger flex flex-col">
-                  {favoriteBands.map((band, i) => (
-                    <div key={band.name}>
-                      <a
-                        href={band.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group flex items-center gap-3 py-3 no-underline transition-transform hover:-translate-y-px"
-                      >
-                        <SmartImage
-                          src={band.image}
-                          alt={band.name}
-                          loading="lazy"
-                          width={36}
-                          height={52}
-                          wrapperClassName="h-[52px] w-[36px] shrink-0"
-                          className="h-full w-full object-cover"
-                        />
-                        <p className="text-[13px] font-medium leading-[1.3] text-[rgba(255,255,255,0.8)] transition-colors group-hover:text-accent">
-                          {band.name}
-                        </p>
-                      </a>
-                      {i < favoriteBands.length - 1 && (
-                        <div className="h-px bg-[rgba(255,255,255,0.04)]" />
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <SubLabel label="Books" icon={BookOpen} />
-                <DataSection
-                  promise={favoriteBooks}
-                  fallback={<SectionLoading />}
-                  errorTitle="Literal API Unavailable"
-                >
-                  {(books) => (
-                    <ShelfList
-                      items={books.map(bookToDisplayItem)}
-                      emptyTitle="No books found"
-                      emptyDescription="No favorite books found on Literal."
-                    />
-                  )}
-                </DataSection>
-              </div>
-            </div>
+          <div className="md:pl-8">
+            <LibrarySection
+              label="Watching"
+              icon={Tv}
+              more="/interests/watching"
+              promise={watching}
+              skeleton={<MediaShelfSkeleton />}
+              errorTitle="Interis API Unavailable"
+            >
+              {(items) => (
+                <MediaCollection
+                  layout="shelf"
+                  items={items}
+                  emptyTitle="Nothing in progress"
+                  emptyDescription="No serials currently being watched on Interis."
+                />
+              )}
+            </LibrarySection>
           </div>
         </div>
       </section>
-    </PageShell>
+
+      <section>
+        <SectionHeader label="./playground" more="/playground" className="mb-4" />
+        <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
+          <p className="max-w-xl text-[13px] leading-[1.8] text-fg-3">
+            Small experiments that don't fit anywhere else: games, NASA's picture of the day, a
+            shell, and a few terminal toys.
+          </p>
+          <div className="flex flex-wrap gap-2 md:justify-end">
+            {playgroundEntries.map((entry) => {
+              if (entry.status !== "live" || !entry.href) return null;
+              const Icon = entry.icon;
+              return (
+                <Link
+                  key={entry.slug}
+                  to={entry.href}
+                  className="focus-ring mono inline-flex items-center gap-2 border border-[rgba(255,255,255,0.06)] px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-fg-3 no-underline transition-colors hover:border-accent/[0.3] hover:text-accent"
+                >
+                  <Icon size={11} />
+                  {entry.title}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </PageFrame>
   );
 }

@@ -17,7 +17,7 @@ export function TerminalTabs<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={`flex gap-2 ${className}`}>
+    <div className={`flex flex-wrap gap-2 ${className}`}>
       {options.map((opt) => (
         <button
           key={opt.id}

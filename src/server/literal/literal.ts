@@ -94,12 +94,10 @@ const literalClient = defineSource({
 });
 
 interface LiteralSession {
-  /** `gql` with the session's bearer token attached. */
   gql: <T>(query: string, options?: GqlOptions) => Promise<ServiceResult<T>>;
   profileId: string;
 }
 
-// Log in (cached), then run `use` with a gql that carries the bearer token.
 export async function withLiteralSession<T>(
   env: RuntimeEnv,
   ctx: SourceCtx,
@@ -153,7 +151,6 @@ export async function getCurrentlyReading(
   });
 }
 
-/** The first two books on the favourites shelf. */
 export async function getFavoriteBooks(
   env: RuntimeEnv,
   ctx: SourceCtx,

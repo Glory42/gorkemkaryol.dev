@@ -1,8 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { SectionHref } from "@/lib/sections";
 
-// Full-page frame for the router's runtime-error screen; 404s use NotFoundPage.
-
 interface Props {
   title?: string;
   message?: string;

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { pageHead } from "@/components/layout/page";
+import { pageHead } from "@/lib/page-head";
 import { DataPage } from "@/components/ui/DataPage";
 import { ContributionGrid } from "@/features/projects/components/ContributionGrid";
 import { CONTRIBUTION_WEEKS, DAYS_PER_WEEK } from "@/features/projects/contribution-weeks";
@@ -8,10 +8,12 @@ import { SkeletonBlock, SkeletonLine } from "@/components/ui/Skeleton";
 import { StatusPanel } from "@/components/ui/StatusPanel";
 import { ProjectsGrid } from "@/features/projects/components/ProjectsGrid";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { getProjects, type ProjectsView } from "@/features/projects/projects";
+import { getProjectCatalog, type ProjectCatalog } from "@/features/projects/projects";
 import { runSource } from "@/server/common/page-data";
 
-const getProjectsServerFn = createServerFn({ method: "GET" }).handler(() => runSource(getProjects));
+const getProjectsServerFn = createServerFn({ method: "GET" }).handler(() =>
+  runSource(getProjectCatalog),
+);
 
 export const Route = createFileRoute("/projects/")({
   head: () =>
@@ -107,13 +109,7 @@ function ProjectsPage() {
   );
 }
 
-function ProjectsBody({
-  username,
-  featured,
-  contributed,
-  contributions,
-  githubError,
-}: ProjectsView) {
+function ProjectsBody({ featured, contributed, contributions, githubError }: ProjectCatalog) {
   return (
     <>
       {githubError ? (
@@ -122,7 +118,7 @@ function ProjectsBody({
         </div>
       ) : (
         <section className="mb-8">
-          <ContributionGrid username={username ?? ""} calendar={contributions} />
+          <ContributionGrid calendar={contributions} />
         </section>
       )}
 
@@ -130,7 +126,15 @@ function ProjectsBody({
 
       <div className="flex flex-col gap-8 lg:flex-row">
         <section className="min-w-0 flex-1">
-          <SectionHeader label="./projects/featured" />
+          <SectionHeader
+            label="./projects/featured"
+            meta={
+              <>
+                {" "}
+                — <span className="text-accent/[0.65]">{featured.length}</span>
+              </>
+            }
+          />
           {featured.length === 0 ? (
             <StatusPanel
               tone="empty"
@@ -145,7 +149,15 @@ function ProjectsBody({
         <div className="hidden w-px shrink-0 self-stretch bg-[rgba(255,255,255,0.05)] lg:block" />
 
         <section className="min-w-0 flex-1">
-          <SectionHeader label="./projects/contributed" />
+          <SectionHeader
+            label="./projects/contributed"
+            meta={
+              <>
+                {" "}
+                — <span className="text-accent/[0.65]">{contributed.length}</span>
+              </>
+            }
+          />
           {contributed.length === 0 ? (
             <StatusPanel
               tone="empty"

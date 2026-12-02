@@ -11,10 +11,8 @@ import {
 } from "@/server/common/http";
 import { workersRuntime, type RuntimePort } from "@/server/common/runtime";
 
-// An upstream source: env + request context in, a render-ready result out.
 export interface SourceCtx {
   runtime: RuntimePort;
-  /** The incoming request. Only request-shaped sources (edge) read it. */
   request: Request | null;
 }
 
@@ -23,7 +21,6 @@ export type Source<T> = (
   ctx: SourceCtx,
 ) => ServiceResult<T> | Promise<ServiceResult<T>>;
 
-// Build a ctx for direct calls and tests; defaults to the real Workers runtime.
 export function sourceCtx(overrides: Partial<SourceCtx> = {}): SourceCtx {
   return {
     runtime: overrides.runtime ?? workersRuntime(),
@@ -31,23 +28,15 @@ export function sourceCtx(overrides: Partial<SourceCtx> = {}): SourceCtx {
   };
 }
 
-// One client per upstream: transport, caching (failures never stored) and the GraphQL envelope.
-
 export interface SourceClientOptions {
-  /** Absolute base URL. `get(path)` appends `path`; `gql()` posts here. */
   base: string;
-  /** GraphQL endpoint for `gql()`, when it differs from `base`. */
   graphqlUrl?: string;
-  /** Namespaces every cache key for this client, e.g. `github:${username}`. */
   scope: string;
-  /** Default cache lifetime in seconds. A per-call `ttl` overrides it. */
   defaultTtl: number;
   timeoutMs?: number;
   retries?: number;
   headers?: Record<string, string>;
-  /** Appended to every get() URL but kept out of cache keys, so secrets fit. */
   query?: Record<string, string>;
-  /** If set and not ok, every call fails with it before any network hit. */
   guard?: ServiceResult<unknown>;
   runtime?: RuntimePort;
 }
@@ -55,7 +44,6 @@ export interface SourceClientOptions {
 export interface GetOptions {
   ttl?: number;
   timeoutMs?: number;
-  /** Cache key override for volatile or secret query params. */
   cacheDiscriminant?: string;
 }
 
@@ -65,7 +53,6 @@ export interface GqlOptions {
   ttl?: number;
   timeoutMs?: number;
   label?: string;
-  /** Cache key override for volatile variables such as timestamps. */
   cacheDiscriminant?: string;
   onMeta?: GraphqlRequestOptions["onMeta"];
 }
@@ -75,7 +62,6 @@ export interface SourceClient {
   gql<T>(query: string, options?: GqlOptions): Promise<ServiceResult<T>>;
 }
 
-/** FNV-1a — small, stable, good enough to namespace cache keys. */
 function hashKey(input: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < input.length; i += 1) {
@@ -155,12 +141,8 @@ export function createSourceClient(options: SourceClientOptions): SourceClient {
   return { get, gql };
 }
 
-// Declare an upstream once: its env keys and how scope, base and headers derive from them.
-
 export interface SourceDefinition<K extends RuntimeEnvKey, O extends RuntimeEnvKey = never> {
-  /** Required bindings. `[]` means the source needs no env (e.g. a public API). */
   envKeys: K[];
-  /** Bindings read when set but never required (a key with a public fallback). */
   optionalEnvKeys?: O[];
   scope: (env: Pick<RuntimeEnv, K | O>) => string;
   base: (env: Pick<RuntimeEnv, K | O>) => string;
@@ -169,7 +151,6 @@ export interface SourceDefinition<K extends RuntimeEnvKey, O extends RuntimeEnvK
   timeoutMs?: number;
   retries?: number;
   headers?: (env: Pick<RuntimeEnv, K | O>) => Record<string, string>;
-  /** Query-string auth (e.g. `api_key`), sent on every get(), never cached on. */
   query?: (env: Pick<RuntimeEnv, K | O>) => Record<string, string>;
 }
 
@@ -179,7 +160,6 @@ export function defineSource<K extends RuntimeEnvKey, O extends RuntimeEnvKey = 
   return (env, ctx) => {
     const envResult = requireEnv(env, def.envKeys);
     const optional = Object.fromEntries((def.optionalEnvKeys ?? []).map((key) => [key, env[key]]));
-    // A missing key fails every call via the guard, so a partial pick here is harmless.
     const picked = {
       ...optional,
       ...(envResult.ok ? envResult.data : {}),
@@ -203,7 +183,6 @@ type SourceResults<T> = {
   [K in keyof T]: T[K] extends Source<infer R> ? ServiceResult<R> : never;
 };
 
-// Run sources against one env + ctx, each failing independently, details stripped for the wire.
 export async function resolveSources<T extends Record<string, Source<unknown>>>(
   sources: T,
   env: RuntimeEnv,

@@ -1,16 +1,10 @@
 import { useRef, useState } from "react";
 import { TerminalButton } from "@/components/ui/TerminalTabs";
 import { GameOverlay, GameShell, ScoreLine } from "@/features/playground/components/GameShell";
-import {
-  COLS,
-  newSnake,
-  ROWS,
-  stepSnake,
-  turn,
-  type Dir,
-  type Mode,
-} from "@/features/playground/snake-logic";
-import { useCanvasGame } from "@/features/playground/useCanvasGame";
+import { COLS, newSnake, ROWS, type Dir, type Mode } from "@/features/playground/snake-logic";
+import { createSnakeModel } from "@/features/playground/models/snake";
+import { useGameCanvas, useGameSession } from "@/features/playground/game-session";
+import type { SnakeState } from "@/features/playground/snake-logic";
 
 const CELL = 15;
 const W = COLS * CELL,
@@ -29,50 +23,46 @@ const KEY_DIRS: Record<string, Dir> = {
 };
 
 export function SnakeGame() {
-  const game = useRef(newSnake("walls"));
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const [mode, setMode] = useState<Mode>("walls");
-
-  const { canvasRef, accentRef, phase, hud, start } = useCanvasGame({
+  const model = useRef(createSnakeModel("walls")).current;
+  const session = useGameSession(model, {
     driver: "tick",
     tickMs: TICK_MS,
-    step: () => {
-      const next = stepSnake(game.current);
-      if (next === "over") return "over";
-      game.current = next;
-    },
-    redraw: draw,
-    hud: () => ({ score: game.current.score }),
+    draw: (state) => draw(state),
+  });
+  const { phase, hud, start, dispatch } = session;
+  const { canvasRef, accentRef } = useGameCanvas({
+    aspect: H / W,
+    draw: () => draw(session.state),
   });
 
-  function draw() {
+  function draw(state: SnakeState) {
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
-    const { snake, food } = game.current;
+    const { snake, food } = state;
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = `rgb(${accentRef.current})`;
     ctx.fillRect(food.x * CELL + 2, food.y * CELL + 2, CELL - 4, CELL - 4);
-    snake.forEach((p, i) => {
-      const alpha = i === 0 ? 1 : Math.max(0.18, 0.82 - i * 0.032);
-      ctx.fillStyle = i === 0 ? "#fff" : `rgb(${accentRef.current} / ${alpha})`;
-      ctx.fillRect(p.x * CELL + 1, p.y * CELL + 1, CELL - 2, CELL - 2);
+    snake.forEach((point, index) => {
+      const alpha = index === 0 ? 1 : Math.max(0.18, 0.82 - index * 0.032);
+      ctx.fillStyle = index === 0 ? "#fff" : `rgb(${accentRef.current} / ${alpha})`;
+      ctx.fillRect(point.x * CELL + 1, point.y * CELL + 1, CELL - 2, CELL - 2);
     });
   }
 
-  function play(m: Mode) {
-    setMode(m);
-    start(() => {
-      game.current = newSnake(m);
-    });
+  function play(nextMode: Mode) {
+    setMode(nextMode);
+    start(() => newSnake(nextMode));
+    canvasRef.current?.focus();
   }
 
   function onKey(e: React.KeyboardEvent) {
-    const d = KEY_DIRS[e.key];
-    if (d) {
-      e.preventDefault();
-      game.current = turn(game.current, d);
-    }
+    const dir = KEY_DIRS[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    dispatch(dir);
   }
 
   function onTouchStart(e: React.TouchEvent) {
@@ -82,14 +72,14 @@ export function SnakeGame() {
 
   function onTouchEnd(e: React.TouchEvent) {
     e.preventDefault();
-    const t = touchStart.current;
-    if (!t) return;
+    const touch = touchStart.current;
+    if (!touch) return;
     touchStart.current = null;
-    const dx = e.changedTouches[0].clientX - t.x;
-    const dy = e.changedTouches[0].clientY - t.y;
+    const dx = e.changedTouches[0].clientX - touch.x;
+    const dy = e.changedTouches[0].clientY - touch.y;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return;
-    const d: Dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : dy > 0 ? "D" : "U";
-    game.current = turn(game.current, d);
+    const dir: Dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : dy > 0 ? "D" : "U";
+    dispatch(dir);
   }
 
   const ModeBtn = ({ m, label }: { m: Mode; label: string }) => (

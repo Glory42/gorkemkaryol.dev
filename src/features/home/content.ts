@@ -1,18 +1,15 @@
 import { DOTFILES_URL, profile } from "@/lib/profile";
 
 export interface TechItem {
-  /** Stable key the shell's fastfetch looks rows up by. */
   id: "laptop" | "os" | "editor" | "terminal" | "browser";
   title: string;
   spec: string;
   description: string;
   iconId: "monitor" | "layers" | "code" | "terminal" | "globe";
-  /** Makes the spec a link (e.g. the config repo behind it). */
   href?: string;
 }
 
 export const hero = {
-  /** Typed out in turn under the name; the first is also the role screen readers get. */
   roles: [profile.role, "linux enjoyer", "web developer"],
   status: "Open to full-stack & freelance work",
 };
@@ -26,7 +23,6 @@ export interface NowItem {
   href: string;
 }
 
-/** Hand-written `now.txt` lines; reading and watching are appended live. Keep each to one short line. */
 export const nowItems: NowItem[] = [
   { label: "building", text: "Interis film & TV diary", href: "https://interis.gorkemkaryol.dev" },
   { label: "looking", text: "open to full-stack roles", href: "mailto:me@gorkemkaryol.dev" },

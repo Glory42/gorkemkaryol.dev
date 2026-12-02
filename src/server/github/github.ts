@@ -3,7 +3,6 @@ import { fail, ok, type ServiceResult } from "@/server/common/http";
 import { defineSource, type SourceCtx } from "@/server/common/source";
 import { EXTERNAL_REPOS } from "@/server/github/external-repos";
 
-// GitHub GraphQL client for one user; the guard fails calls when token or username is missing.
 export const githubClient = defineSource({
   envKeys: ["GITHUB_TOKEN", "PUBLIC_GITHUB_USERNAME"],
   scope: (e) => `github:${e.PUBLIC_GITHUB_USERNAME}`,
@@ -19,18 +18,15 @@ export const githubClient = defineSource({
   }),
 });
 
-// Each GitHub topic that pulls your own repos into a list: featured → /projects, showcase → home.
 export const TOPIC_LISTS = ["featured", "showcase"] as const;
 export type TopicList = (typeof TOPIC_LISTS)[number];
 
-/** List topics only steer placement, so they're never rendered as tags. */
 export const META_TOPICS: readonly string[] = TOPIC_LISTS;
 
 export interface GithubProject {
   name: string;
   description: string;
   url: string;
-  /** The repo's "Website" field, for a live link. */
   homepageUrl?: string | null;
   stargazerCount: number;
   topics: string[];
@@ -38,9 +34,7 @@ export interface GithubProject {
     name: string;
     color?: string | null;
   } | null;
-  /** GitHub's last-updated timestamp, used only when the repo has no default-branch commit. */
   updatedAt: string;
-  /** Last commit on the default branch; empty for repos with no commits. */
   committedAt: string;
 }
 
@@ -55,10 +49,8 @@ export interface GithubContributionCalendar {
   days: GithubContributionDay[];
 }
 
-// One newest-commit-first list per TOPIC_LISTS entry (`featured`, `showcase`), plus the overview.
 export type GithubProjectsPayload = Record<TopicList, GithubProject[]> & {
   username: string;
-  /** Repos you don't own (from `EXTERNAL_REPOS`). */
   contributed: GithubProject[];
   contributions: GithubContributionCalendar | null;
   rateLimit: {
@@ -115,7 +107,7 @@ interface GithubOverviewQueryData {
     resetAt?: string;
     cost?: number;
   };
-  [key: string]: unknown; // Aliases: list_featured, list_showcase, repo0, repo1, …
+  [key: string]: unknown;
 }
 
 type SearchResult = { nodes?: Array<RepositoryNode> } | undefined;
@@ -210,7 +202,6 @@ function buildGithubOverviewQuery() {
 const lastCodeChange = (p: GithubProject): number =>
   new Date(p.committedAt || p.updatedAt).getTime();
 
-// Filter out forks and incomplete nodes, map to GithubProject, newest default-branch commit first.
 function toProjects(nodes: Array<RepositoryNode | undefined>): GithubProject[] {
   return nodes
     .filter((node): node is RepositoryNode => Boolean(node?.name && node?.url) && !node?.isFork)
@@ -266,36 +257,6 @@ function mapRateLimitFromHeaders(headers: Headers): {
 
 function buildRepoQuery(username: string, topic: string): string {
   return `user:${username} topic:${topic} sort:updated-desc`;
-}
-
-// Home's showcase strip only needs this one list. The overview query also pays
-// for the contribution calendar and every other repo, which makes a cold cache
-// slow, so this lighter call fills the strip in about a second.
-const SHOWCASE_QUERY = `
-  query HomeShowcase($query: String!) {
-    list_showcase: search(query: $query, type: REPOSITORY, first: 12) {
-      nodes {
-        ... on Repository {
-          ${REPO_FRAGMENT}
-        }
-      }
-    }
-  }
-`;
-
-export async function getGithubShowcase(
-  env: RuntimeEnv,
-  ctx: SourceCtx,
-): Promise<ServiceResult<GithubProject[]>> {
-  const result = await githubClient(env, ctx).gql<{
-    list_showcase?: SearchResult;
-  }>(SHOWCASE_QUERY, {
-    variables: { query: buildRepoQuery(env.PUBLIC_GITHUB_USERNAME, "showcase") },
-    label: "GitHub",
-  });
-
-  if (!result.ok) return result;
-  return ok(toProjects(result.data.list_showcase?.nodes ?? []));
 }
 
 export async function getGithubProjects(

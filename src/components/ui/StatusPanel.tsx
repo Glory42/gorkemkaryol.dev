@@ -1,7 +1,5 @@
 import type { ServiceError } from "@/server/common/http";
 
-// In-place status box: `error` failed, `empty` blank success, `degraded` rendered with a fallback.
-
 interface Props {
   tone: "error" | "empty" | "degraded";
   title?: string;
