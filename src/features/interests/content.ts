@@ -9,7 +9,7 @@ export interface AlbumItem {
 }
 
 export const interestsIntro =
-  "This page captures the things I keep coming back to. Books, films, and series shape how I think, while basketball and skateboarding keep me moving. Recently, I’ve been building habits around the gym and playing guitar. Slow progress, but consistent.";
+  "A collection of things that keep me curious and occasionally distracted. Books, films, and series shape how I see the world, while music is always somewhere in the background. Basketball and Gym keep me moving, and lately, cooking and guitar have joined the mix. Always learning something, always finding a new rabbit hole to fall into.";
 
 export const favoriteAlbums: AlbumItem[] = [
   {
