@@ -35,6 +35,56 @@ function faviconSvg(accent: string): string {
 
 rmSync(join(publicDir, "favicon.svg"), { force: true });
 
+const catBg = join(publicDir, ".favicon-cat-bg.png");
+run("magick", [
+  "-size",
+  "64x64",
+  "xc:black",
+  "-fill",
+  SECTIONS.me.accentHex,
+  "-draw",
+  "rectangle 0,53 63,63",
+  "(",
+  "+size",
+  "xc:none",
+  "-fill",
+  "white",
+  "-draw",
+  "roundrectangle 0,0 63,63 13,13",
+  ")",
+  "-compose",
+  "DstIn",
+  "-composite",
+  catBg,
+]);
+run("magick", [
+  catBg,
+  "(",
+  "-size",
+  "114x128",
+  "xc:white",
+  "(",
+  join(publicDir, "cat-mascot.png"),
+  "-alpha",
+  "extract",
+  ")",
+  "-compose",
+  "CopyOpacity",
+  "-composite",
+  "-resize",
+  "44x50",
+  ")",
+  "-gravity",
+  "north",
+  "-geometry",
+  "+0+2",
+  "-compose",
+  "over",
+  "-composite",
+  join(publicDir, "favicon-cat.png"),
+]);
+rmSync(catBg, { force: true });
+
 for (const section of [...SECTION_LIST, SECTIONS.playground]) {
   const svgPath = join(publicDir, `.favicon-${section.slug}.svg`);
   writeFileSync(svgPath, faviconSvg(section.accentHex));

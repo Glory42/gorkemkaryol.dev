@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { pageHead } from "@/lib/page-head";
+import { isLateNightInIstanbul, isEggEnabled, setEggEnabled } from "@/lib/easter-eggs";
 import { runShellCommand } from "@/features/playground/shell-commands";
+import {
+  answerKabooomQuiz,
+  beginKabooomQuiz,
+  type KabooomQuizState,
+} from "@/features/playground/kabooom-quiz";
 import { playSound } from "@/lib/sound";
 import type { ShellSegment } from "@/features/playground/shell-commands";
 
@@ -20,12 +26,23 @@ const INTRO: Entry = {
   rows: [[{ text: "a real shell. type 'help' to see what's here." }]],
 };
 
+const LATE_NIGHT_INTRO: Entry = {
+  cmd: "",
+  rows: [
+    [{ text: "it's 3am in Istanbul. why are you still up?" }],
+    [{ text: "(the cat is asleep — try `ls -a` quietly)" }],
+  ],
+};
+
+const toRows = (lines: string[]): ShellSegment[][] => lines.map((line) => [{ text: line }]);
+
 function ShellPage() {
   const navigate = useNavigate();
   const [entries, setEntries] = useState<Entry[]>([INTRO]);
   const [value, setValue] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
+  const [quiz, setQuiz] = useState<KabooomQuizState | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -33,25 +50,60 @@ function ShellPage() {
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [entries]);
 
+  useEffect(() => {
+    if (isLateNightInIstanbul(new Date())) setEntries([LATE_NIGHT_INTRO]);
+  }, []);
+
   function focusInput() {
     inputRef.current?.focus();
   }
 
+  function remember(cmd: string) {
+    setHistoryIndex(-1);
+    if (cmd.trim()) setHistory((prev) => [...prev, cmd]);
+  }
+
   function submit(cmd: string) {
+    if (quiz) {
+      const turn = answerKabooomQuiz(quiz, cmd);
+      if (cmd.trim()) playSound("tap");
+      setEntries((prev) => [...prev, { cmd, rows: toRows(turn.lines) }]);
+      setQuiz(turn.state);
+      if (turn.tone) playSound(turn.tone);
+      remember(cmd);
+      return;
+    }
+
     const result = runShellCommand(cmd);
     if (cmd.trim()) playSound("tap");
 
     if (result.clear) {
       setEntries([]);
+    } else if (result.startQuiz) {
+      const turn = beginKabooomQuiz();
+      setQuiz(turn.state);
+      setEntries((prev) => [...prev, { cmd, rows: toRows(turn.lines) }]);
+    } else if (result.toggleCatMode) {
+      const next = !isEggEnabled("cat-mode");
+      setEggEnabled("cat-mode", next);
+      playSound(next ? "unlock" : "close");
+      setEntries((prev) => [
+        ...prev,
+        {
+          cmd,
+          rows: toRows([
+            next
+              ? "cat mode on — check the footer. meow."
+              : "cat mode off. the cats go back to sleep.",
+          ]),
+        },
+      ]);
     } else {
-      const rows = result.rich ?? result.lines.map((line) => [{ text: line }]);
+      const rows = result.rich ?? toRows(result.lines);
       setEntries((prev) => [...prev, { cmd, rows }]);
     }
 
-    if (cmd.trim()) {
-      setHistory((prev) => [...prev, cmd]);
-    }
-    setHistoryIndex(-1);
+    remember(cmd);
 
     if (result.navigateTo) {
       window.setTimeout(() => navigate({ to: result.navigateTo as never }), 400);
@@ -108,14 +160,18 @@ function ShellPage() {
       ))}
 
       <div className="flex gap-2">
-        <span className="shrink-0 text-accent/[0.7]">~$</span>
+        <span className="shrink-0 text-accent/[0.7]">
+          {quiz ? `kabooom ${quiz.step + 1}/3 ›` : "~$"}
+        </span>
         <input
           ref={inputRef}
           autoFocus
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={onKeyDown}
-          className="mono w-full min-w-0 bg-transparent text-fg-2 outline-none"
+          placeholder={quiz ? "a, b, c or quit" : undefined}
+          aria-label={quiz ? "KaBooom quiz answer" : "Shell input"}
+          className="mono w-full min-w-0 bg-transparent text-fg-2 outline-none placeholder:text-fg-4"
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"

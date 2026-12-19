@@ -97,6 +97,11 @@ html {
   outline-offset: 2px;
 }
 
+.nav-cat-line {
+  display: inline-flex;
+  align-items: center;
+}
+
 .nav-cat {
   position: relative;
   width: 32px;
@@ -105,6 +110,34 @@ html {
   color: rgb(var(--accent-rgb));
   animation: nav-cat-bob 3.8s ease-in-out infinite;
   transition: transform 180ms ease;
+}
+
+.nav-cat-extra {
+  margin-left: -2px;
+}
+
+.nav-cat-sleeping {
+  animation: nav-cat-sleep 5.2s ease-in-out infinite;
+}
+
+.nav-cat-sleeping .nav-cat-open {
+  opacity: 0;
+  animation: none;
+}
+
+.nav-cat-sleeping .nav-cat-blink {
+  opacity: 1;
+  animation: none;
+}
+
+@keyframes nav-cat-sleep {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(1px) scaleY(0.94);
+  }
 }
 
 .nav-wordmark:hover .nav-cat,
@@ -553,6 +586,25 @@ html {
 
 .ascii-signal-canvas {
   height: auto;
+}
+
+.matrix-rain-canvas {
+  animation: matrix-fade 4.5s linear both;
+}
+
+@keyframes matrix-fade {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 @media (max-height: 900px) {

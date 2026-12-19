@@ -14,6 +14,8 @@ export interface ShellResult {
   navigateTo?: string;
   clear?: boolean;
   rich?: ShellSegment[][];
+  startQuiz?: boolean;
+  toggleCatMode?: boolean;
 }
 
 const SITE_LAUNCH = new Date("2025-10-01T21:09:30+03:00");
@@ -43,6 +45,56 @@ const HELP_LINES = [
   "fastfetch ........ the setup, terminal-style",
   "clear ............ wipe the scrollback",
   "exit ............. back home",
+];
+
+const CAT_HINT_LINES = [
+  ...CAT_ART,
+  "",
+  "the old way opens the door:",
+  "↑ ↑ ↓ ↓ ← → ← → B A",
+  "(anywhere on the site, outside inputs)",
+  "no keyboard? type `catmode` here instead.",
+];
+
+const VIM_LINES = [
+  "opening vim...",
+  "",
+  "~",
+  "~",
+  "~",
+  '"about.txt" 1L, 173B',
+  "",
+  "to exit: press :q  (good luck)",
+];
+
+const SL_TRAIN = [
+  "       ___     ___     ___",
+  "      |o o|___|o o|___|o o|",
+  "      |___|===|___|===|___|   choo choo",
+  "      o-o-o   o-o-o   o-o-o",
+  "",
+  "you typed `ls` backwards.",
+  "the train is a reminder to slow down.",
+];
+
+const HISTORY_LINES = [
+  "    1  sudo rm -rf /",
+  "    2  vim",
+  "    3  :q",
+  "    4  :q!",
+  "    5  git push --force origin main",
+  "    6  history",
+  "",
+  "none of these were ever run. probably.",
+];
+
+const FORTUNES = [
+  "A SQL query walks into a bar, sees two tables, and asks: may I join you?",
+  "There are two hard things in computer science: cache invalidation, naming things, and off-by-one errors.",
+  "You will ship on a Friday. It will be fine. Probably.",
+  "A lost packet never really disappears. It just becomes a 404.",
+  "The cat knows when you are about to deploy. The cat is not telling.",
+  "Today is a good day to read the error message. All of it.",
 ];
 
 function fastfetchOutput(): { lines: string[]; rich: ShellSegment[][] } {
@@ -96,6 +148,21 @@ function fastfetchOutput(): { lines: string[]; rich: ShellSegment[][] } {
   return { lines, rich };
 }
 
+function wrapLine(text: string, width = 44): string[] {
+  const lines: string[] = [];
+  let current = "";
+  for (const word of text.split(" ")) {
+    if (!current) current = word;
+    else if (current.length + 1 + word.length <= width) current += ` ${word}`;
+    else {
+      lines.push(current);
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
 export function runShellCommand(input: string): ShellResult {
   const trimmed = input.trim();
   if (!trimmed) return { lines: [] };
@@ -107,13 +174,17 @@ export function runShellCommand(input: string): ShellResult {
     case "help":
       return { lines: HELP_LINES };
 
-    case "ls":
+    case "ls": {
+      const files = Object.keys(FILES);
+      if (arg === "-a" || arg === "-la" || arg === "-al") files.push(".cat");
       return {
-        lines: [Object.keys(FILES).join("  "), sectionDirs.map((dir) => `${dir}/`).join("  ")],
+        lines: [files.join("  "), sectionDirs.map((dir) => `${dir}/`).join("  ")],
       };
+    }
 
     case "cat": {
       if (!arg) return { lines: ["usage: cat <file>"] };
+      if (arg === ".cat") return { lines: CAT_HINT_LINES };
       const file = FILES[arg];
       return file ? { lines: file } : { lines: [`cat: ${arg}: no such file`] };
     }
@@ -142,6 +213,48 @@ export function runShellCommand(input: string): ShellResult {
 
     case "date":
       return { lines: [new Date().toString()] };
+
+    case "vim":
+    case "vi":
+    case "nvim":
+      return { lines: VIM_LINES };
+
+    case ":q":
+      return { lines: ["nope. still in vim. try :q!"] };
+
+    case ":q!":
+      return { lines: ["fine. back to the shell."] };
+
+    case ":wq":
+      return { lines: ["written: nothing changed. back to the shell."] };
+
+    case "rm": {
+      if (/(^|\s)\/(\*|\s|$)/.test(arg)) {
+        return {
+          lines: ["rm: nice try. the site runs on", "Cloudflare's edge, not your disk."],
+        };
+      }
+      return {
+        lines: ["rm: nothing to remove here.", "(try `rm -rf /` if you're feeling brave)"],
+      };
+    }
+
+    case "kabooom":
+      return { lines: [], startQuiz: true };
+
+    case "catmode":
+      return { lines: [], toggleCatMode: true };
+
+    case "fortune": {
+      const day = Math.floor(Date.now() / 86_400_000);
+      return { lines: wrapLine(FORTUNES[day % FORTUNES.length]) };
+    }
+
+    case "sl":
+      return { lines: SL_TRAIN };
+
+    case "history":
+      return { lines: HISTORY_LINES };
 
     case "sudo":
       return { lines: ["permission denied: nice try"] };

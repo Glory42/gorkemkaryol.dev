@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { LOST_PACKET_UNLOCK_SCORE, setEggEnabled } from "@/lib/easter-eggs";
 import {
   FRAME_MS,
   GROUND_Y,
@@ -36,11 +37,16 @@ export function RunnerGame() {
     draw: (state) => draw(state),
   });
   const { start, dispatch } = session;
+  const best = session.best;
   const { canvasRef, accentRef } = useGameCanvas({
     responsive: true,
     aspect: H / W,
     draw: () => draw(session.state),
   });
+
+  useEffect(() => {
+    if (best >= LOST_PACKET_UNLOCK_SCORE) setEggEnabled("lost-packet", true);
+  }, [best]);
 
   function draw(state: RunnerState) {
     const canvas = canvasRef.current;

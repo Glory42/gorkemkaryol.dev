@@ -39,6 +39,16 @@ This is the source for my personal site. It's where I keep my projects, a runnin
 - A dot-matrix cat sits beside the wordmark, and each page closes with a full-width ASCII signal band tinted with the active accent.
 - Run `bun run brand` to regenerate the icon PNGs, `public/brand/mark.svg` and `public/brand/og.png`.
 
+## Easter eggs
+
+- **The cat trail** - in `/playground/shell`, `ls -a` reveals a hidden `.cat` file. `cat .cat` prints the cat and a hint: enter the Konami code (`↑↑↓↓←→←→BA`) anywhere outside an input to flip on cat mode, or type `catmode` in the shell (handy on touch devices). The desktop wordmark grows a conga line of cats, the footer signal band becomes a row of dot-matrix cats (on every viewport), the favicon swaps to a cat and an unlock chime plays. Repeat to turn it off. Cat mode persists in `localStorage`.
+- **Shell secrets** - hidden commands not listed in `help`: `vim` (try `:q`, then `:q!`), `rm -rf /`, `kabooom` (a three-question quiz with a boom on a wrong answer), `fortune`, `sl`, and `history`.
+- **Palette secrets** - exact queries in `⌘K` reveal extra entries: `42` shows a note, `hire` opens a pre-filled email and `matrix` plays a short accent-coloured rain overlay (skipped under reduced motion).
+- **Console greeting** - opening devtools logs an ASCII cat and a contact line.
+- **Launch day** - on October 1 (Istanbul time) the footer signal band gets confetti in the five section accents.
+- **Late night** - between 03:00 and 05:00 Istanbul time the shell says good night and the nav cat goes to sleep with its eyes closed.
+- **Lost Packet** - scoring 404 or more in the 404 runner reveals a hidden line on the page and unlocks a `lost packet` entry in the command palette.
+
 ## Integrations
 
 Everything here is read-only, fetched on the server, and cached at the edge, so the site stays fast and I never have to copy-paste an "updated" list into a file.

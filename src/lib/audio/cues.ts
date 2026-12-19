@@ -10,6 +10,7 @@ export const CUES = {
   rotate: { ui: false },
   drop: { ui: false },
   clear: { ui: false },
+  unlock: { ui: false },
 } as const;
 
 export type SoundName = keyof typeof CUES;

@@ -1,27 +1,64 @@
 import { useEffect, useRef } from "react";
 import { FOOTER_ART } from "@/lib/footer-art";
+import { CAT_ART } from "@/lib/ascii-cat";
+import { ALL_SECTIONS } from "@/lib/sections";
+import { isLaunchAnniversary } from "@/lib/easter-eggs";
+import { useEggFlag } from "@/features/easter-eggs/hooks";
 
-const RAW_LINES = FOOTER_ART.trimEnd().split("\n");
-const FIRST_LINE = RAW_LINES.findIndex((line) => line.trim().length > 0);
-const LINES = FIRST_LINE === -1 ? RAW_LINES : RAW_LINES.slice(FIRST_LINE);
-const COLS = Math.max(...LINES.map((line) => line.length));
-const ROWS = LINES.length;
 const RAMP = " .:-=+*#%@";
 const RADIUS = 150;
+const BLANK_BRAILLE = "\u2800";
+const CONFETTI_COUNT = 36;
+const CONFETTI_COLORS = ALL_SECTIONS.map((section) => section.accentHex);
 
-let sumX = 0;
-let sumWeight = 0;
-for (const line of LINES) {
-  for (let x = 0; x < line.length; x += 1) {
-    const level = RAMP.indexOf(line[x] ?? " ");
-    if (level <= 0) continue;
-    sumX += (x + 0.5) * level;
-    sumWeight += level;
-  }
+interface SignalArt {
+  lines: string[];
+  cols: number;
+  rows: number;
+  center: number;
+  solid: boolean;
+  cellAspect: number;
+  fontFactor: number;
 }
-const ART_CENTER = sumWeight > 0 ? sumX / sumWeight + 1.5 : COLS / 2;
+
+function buildArt(lines: string[], solid: boolean): SignalArt {
+  const rows = lines.length;
+  const cols = Math.max(...lines.map((line) => line.length));
+  let sumX = 0;
+  let sumWeight = 0;
+  for (const line of lines) {
+    for (let x = 0; x < line.length; x += 1) {
+      const char = line[x] ?? " ";
+      const level = solid ? (char !== " " && char !== BLANK_BRAILLE ? 1 : 0) : RAMP.indexOf(char);
+      if (level <= 0) continue;
+      sumX += (x + 0.5) * level;
+      sumWeight += level;
+    }
+  }
+  return {
+    lines,
+    cols,
+    rows,
+    center: sumWeight > 0 ? sumX / sumWeight + 1.5 : cols / 2,
+    solid,
+    cellAspect: solid ? 2 : 1,
+    fontFactor: solid ? 1.65 : 1.05,
+  };
+}
+
+const RAW_FOOTER_LINES = FOOTER_ART.trimEnd().split("\n");
+const FIRST_FOOTER_LINE = RAW_FOOTER_LINES.findIndex((line) => line.trim().length > 0);
+const FOOTER_LINES =
+  FIRST_FOOTER_LINE === -1 ? RAW_FOOTER_LINES : RAW_FOOTER_LINES.slice(FIRST_FOOTER_LINE);
+const FOOTER_SIGNAL = buildArt(FOOTER_LINES, false);
+const CAT_SIGNAL = buildArt(
+  CAT_ART.map((line) => `${line}  ${line}  ${line}`),
+  true,
+);
 
 export function AsciiSignal({ className = "" }: { className?: string }) {
+  const catMode = useEggFlag("cat-mode");
+  const art = catMode ? CAT_SIGNAL : FOOTER_SIGNAL;
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -31,6 +68,7 @@ export function AsciiSignal({ className = "" }: { className?: string }) {
     if (!ctx) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const celebrating = isLaunchAnniversary(new Date());
     const pointer = { x: -9999, y: -9999, active: false, until: 0 };
     let frame = 0;
     let last = 0;
@@ -55,26 +93,46 @@ export function AsciiSignal({ className = "" }: { className?: string }) {
       buildPalette();
     };
 
+    const drawConfetti = (time: number) => {
+      ctx.save();
+      for (let i = 0; i < CONFETTI_COUNT; i += 1) {
+        const drift = reduced ? 0 : time;
+        const x = (((i * 0.6180339) % 1) * width + Math.sin(time * 0.7 + i) * 6 + width) % width;
+        const speed = 0.02 + ((i * 7) % 5) * 0.008;
+        const y = ((((i * 0.371 + drift * speed) % 1) + 1) % 1) * height;
+        const size = 2 + ((i * 3) % 3);
+        ctx.fillStyle = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+        ctx.globalAlpha = 0.55 + (i % 4) * 0.12;
+        ctx.fillRect(x, y, size, size);
+      }
+      ctx.restore();
+    };
+
     const draw = (now: number) => {
       if (!width || !height) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      const cellW = width / COLS;
-      const cellH = height / ROWS;
-      ctx.font = `${Math.max(4, cellW * 1.05)}px "JetBrains Mono", ui-monospace, monospace`;
+      const cellW = width / art.cols;
+      const cellH = height / art.rows;
+      ctx.font = `${Math.max(4, cellW * art.fontFactor)}px "JetBrains Mono", ui-monospace, monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       const t = now * 0.001;
       const active = pointer.active || now < pointer.until;
 
-      for (let y = 0; y < ROWS; y++) {
-        const line = LINES[y];
-        for (let x = 0; x < COLS; x++) {
+      for (let y = 0; y < art.rows; y += 1) {
+        const line = art.lines[y];
+        for (let x = 0; x < art.cols; x += 1) {
           const char = line[x];
-          const level = char ? RAMP.indexOf(char) : -1;
-          if (!char || level <= 0) continue;
-          const cx = (x + 0.5) * cellW + (width / 2 - ART_CENTER * cellW);
+          if (!char) continue;
+          const level = art.solid
+            ? char !== " " && char !== BLANK_BRAILLE
+              ? RAMP.length - 1
+              : -1
+            : RAMP.indexOf(char);
+          if (level <= 0) continue;
+          const cx = (x + 0.5) * cellW + (width / 2 - art.center * cellW);
           const cy = (y + 0.5) * cellH;
           let ox = Math.sin(x * 0.14 + y * 0.6 + t * 0.35) * 0.25;
           let oy = Math.cos(x * 0.1 - y * 0.35 + t * 0.3) * 0.2;
@@ -98,6 +156,8 @@ export function AsciiSignal({ className = "" }: { className?: string }) {
           ctx.fillText(char, cx + ox, cy + oy);
         }
       }
+
+      if (celebrating) drawConfetti(t);
     };
 
     const loop = (now: number) => {
@@ -105,7 +165,7 @@ export function AsciiSignal({ className = "" }: { className?: string }) {
         draw(now);
         last = now;
       }
-      if (pointer.active || now < pointer.until) {
+      if (pointer.active || now < pointer.until || (celebrating && !reduced)) {
         frame = requestAnimationFrame(loop);
       } else {
         frame = 0;
@@ -119,7 +179,7 @@ export function AsciiSignal({ className = "" }: { className?: string }) {
 
     const resize = () => {
       width = canvas.clientWidth;
-      height = width * (ROWS / COLS);
+      height = (width * (art.rows * art.cellAspect)) / art.cols;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -157,6 +217,7 @@ export function AsciiSignal({ className = "" }: { className?: string }) {
     if (!reduced) {
       canvas.addEventListener("pointermove", onMove);
       canvas.addEventListener("pointerleave", onLeave);
+      if (celebrating) start();
     }
     window.addEventListener("resize", resize);
 
@@ -168,7 +229,7 @@ export function AsciiSignal({ className = "" }: { className?: string }) {
       canvas.removeEventListener("pointerleave", onLeave);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [art]);
 
   return (
     <div className={`ascii-signal-wrap relative overflow-hidden ${className}`}>
@@ -177,7 +238,7 @@ export function AsciiSignal({ className = "" }: { className?: string }) {
           ref={canvasRef}
           aria-hidden="true"
           className="ascii-signal-canvas mx-auto block w-full max-w-[460px]"
-          style={{ aspectRatio: `${COLS} / ${ROWS}` }}
+          style={{ aspectRatio: `${art.cols} / ${art.rows * art.cellAspect}` }}
         />
       </div>
     </div>

@@ -3,6 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Menu, Search, X } from "lucide-react";
 import { ContactLinks } from "@/components/ui/ContactLinks";
 import { openCommandPalette } from "@/features/palette/open";
+import { useEggFlag, useLateNightIstanbul } from "@/features/easter-eggs/hooks";
 import { contactItems } from "@/lib/profile";
 import { activeSectionHref, SECTION_LIST } from "@/lib/sections";
 
@@ -33,6 +34,10 @@ function useScrollState(): { scrolled: boolean; hidden: boolean } {
 const phoneButton = "focus-ring cursor-pointer p-2 text-fg-3 transition-colors hover:text-fg-1";
 
 function Wordmark() {
+  const catMode = useEggFlag("cat-mode");
+  const asleep = useLateNightIstanbul();
+  const cats = catMode ? [0, 1, 2] : [0];
+
   return (
     <Link
       to="/"
@@ -45,9 +50,19 @@ function Wordmark() {
       }}
       onPointerLeave={(event) => event.currentTarget.style.removeProperty("--cat-tilt")}
     >
-      <span aria-hidden="true" className="nav-cat">
-        <span className="nav-cat-open" />
-        <span className="nav-cat-blink" />
+      <span aria-hidden="true" className="nav-cat-line">
+        {cats.map((cat) => (
+          <span
+            key={cat}
+            className={`nav-cat${asleep ? "nav-cat-sleeping" : ""}${
+              cat > 0 ? "nav-cat-extra" : ""
+            }`}
+            style={cat > 0 ? { animationDelay: `${-0.42 * cat}s` } : undefined}
+          >
+            <span className="nav-cat-open" />
+            <span className="nav-cat-blink" />
+          </span>
+        ))}
       </span>
     </Link>
   );

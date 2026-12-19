@@ -5,6 +5,8 @@ import { TerminalPrompt } from "@/components/layout/page";
 import { openCommandPalette } from "@/features/palette/open";
 import { H, W } from "@/features/playground/runner-logic";
 import { suggestPlace } from "@/features/not-found/suggest";
+import { useEggFlag } from "@/features/easter-eggs/hooks";
+import { LOST_PACKET_UNLOCK_SCORE } from "@/lib/easter-eggs";
 import type { SectionHref } from "@/lib/sections";
 
 const RunnerGame = lazy(() =>
@@ -35,6 +37,7 @@ export function NotFoundPage({
 }: Props) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const suggestion = suggestPlace(pathname);
+  const lostUnlocked = useEggFlag("lost-packet");
 
   return (
     <PageShell>
@@ -79,6 +82,12 @@ export function NotFoundPage({
             <RunnerGame />
           </Suspense>
         </div>
+
+        {lostUnlocked && (
+          <p className="mono animate-fade-in-up mt-4 border-l-2 border-accent/60 bg-accent/[0.05] px-3 py-2 text-[11px] leading-relaxed tracking-[0.04em] text-accent/[0.85]">
+            &gt; you found what was lost · {LOST_PACKET_UNLOCK_SCORE} pts — the palette remembers.
+          </p>
+        )}
 
         <div className="animate-fade-in-up mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 delay-200">
           <Link

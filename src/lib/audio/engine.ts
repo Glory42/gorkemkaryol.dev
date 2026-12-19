@@ -102,6 +102,12 @@ export const webAudioEngine: AudioEngine = {
         tone(audio, 880, 0.045, 0.06, 0.018);
         tone(audio, 1320, 0.09, 0.08, 0.016);
         break;
+      case "unlock":
+        tone(audio, 523, 0.004, 0.09, 0.022);
+        tone(audio, 659, 0.085, 0.09, 0.021);
+        tone(audio, 784, 0.17, 0.1, 0.021);
+        tone(audio, 1047, 0.26, 0.16, 0.022);
+        break;
     }
   },
 };

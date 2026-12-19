@@ -74,4 +74,43 @@ describe("runShellCommand", () => {
       expect(value.replace("x86_64", "").trim(), name).not.toBe("");
     }
   });
+
+  it("hides .cat until ls -a and reveals the konami hint on cat .cat", () => {
+    expect(runShellCommand("ls").lines[0]).not.toContain(".cat");
+    expect(runShellCommand("ls -a").lines[0]).toContain(".cat");
+    const hint = runShellCommand("cat .cat").lines;
+    expect(hint.length).toBeGreaterThan(20);
+    expect(hint.join("\n")).toContain("↑ ↑ ↓ ↓ ← → ← → B A");
+  });
+
+  it("keeps the hidden commands out of help", () => {
+    const help = runShellCommand("help").lines.join("\n");
+    for (const secret of ["kabooom", "catmode", "fortune", "vim", "history", "sl "]) {
+      expect(help).not.toContain(secret);
+    }
+  });
+
+  it("traps you in vim until you force quit", () => {
+    expect(runShellCommand("vim").lines.join("\n")).toContain("to exit: press :q");
+    expect(runShellCommand(":q").lines[0]).toMatch(/still in vim/);
+    expect(runShellCommand(":q!").lines[0]).toMatch(/back to the shell/);
+    expect(runShellCommand(":wq").lines[0]).toMatch(/back to the shell/);
+  });
+
+  it("refuses rm -rf / with an edge joke", () => {
+    const root = runShellCommand("rm -rf /").lines.join("\n");
+    expect(root).toContain("Cloudflare");
+    expect(root).toContain("not your disk");
+    expect(runShellCommand("rm -rf /*").lines.join("\n")).toContain("Cloudflare");
+    expect(runShellCommand("rm notes.txt").lines[0]).toMatch(/nothing to remove/);
+  });
+
+  it("answers fortune, sl, history, kabooom and catmode", () => {
+    expect(runShellCommand("fortune").lines[0].length).toBeGreaterThan(10);
+    expect(runShellCommand("sl").lines.join("\n")).toContain("choo choo");
+    expect(runShellCommand("history").lines.join("\n")).toContain("sudo rm -rf /");
+    expect(runShellCommand("kabooom")).toEqual({ lines: [], startQuiz: true });
+    expect(runShellCommand("catmode")).toEqual({ lines: [], toggleCatMode: true });
+    expect(runShellCommand("cat .cat").lines.join("\n")).toContain("catmode");
+  });
 });

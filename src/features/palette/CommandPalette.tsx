@@ -2,51 +2,101 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { rankByQuery, type Ranked } from "@/features/palette/fuzzy";
 import { getPaletteProjectsServerFn } from "@/features/palette/palette-projects";
+import { secretForQuery, type SecretEntry } from "@/features/palette/secrets";
 import { contactItems, DOTFILES_URL } from "@/lib/profile";
+import { isEggEnabled, triggerMatrixRain } from "@/lib/easter-eggs";
 import { places } from "@/features/site-map/site-map";
 import { OPEN_EVENT } from "@/features/palette/open";
 
-type Kind = "page" | "project" | "toy" | "link";
+type Kind = "page" | "project" | "toy" | "link" | "secret";
+
+interface PaletteContext {
+  go: (to: string) => void;
+  external: (href: string) => void;
+  mail: (href: string) => void;
+  note: (text: string) => void;
+  close: () => void;
+}
 
 interface PaletteItem {
   label: string;
   kind: Kind;
-  run: (go: (to: string) => void) => void;
+  run: (ctx: PaletteContext) => void;
 }
+
+const MAIL_HREF =
+  contactItems.find((item) => item.icon === "mail")?.href ?? "mailto:me@gorkemkaryol.dev";
+const HIRE_HREF = `${MAIL_HREF}?subject=${encodeURIComponent("Let's work together")}`;
 
 function staticItems(): PaletteItem[] {
   const page = (label: string, to: string, kind: Kind = "page"): PaletteItem => ({
     label,
     kind,
-    run: (go) => go(to),
+    run: ({ go }) => go(to),
   });
 
   const external = (label: string, href: string): PaletteItem => ({
     label,
     kind: "link",
-    run: () => window.open(href, "_blank", "noopener,noreferrer"),
+    run: ({ external: open }) => open(href),
   });
 
-  return [
+  const items: PaletteItem[] = [
     ...places.map((p) => page(p.label, p.href, p.kind)),
     ...contactItems.map<PaletteItem>((c) => ({
       label: `open ${c.label.toLowerCase()}`,
       kind: "link",
-      run: () => {
-        if (c.href.startsWith("mailto:")) window.location.href = c.href;
-        else window.open(c.href, "_blank", "noopener,noreferrer");
+      run: (ctx) => {
+        if (c.href.startsWith("mailto:")) ctx.mail(c.href);
+        else ctx.external(c.href);
       },
     })),
     external("open dotfiles", DOTFILES_URL),
   ];
+
+  if (isEggEnabled("lost-packet")) {
+    items.push({
+      label: "lost packet · you found it",
+      kind: "toy",
+      run: ({ go }) => go("/lost-packet"),
+    });
+  }
+
+  return items;
 }
 
 function projectItems(names: string[]): PaletteItem[] {
   return names.map((name) => ({
     label: `~/projects/${name}`,
     kind: "project",
-    run: (go) => go(`/projects/${encodeURIComponent(name)}`),
+    run: ({ go }) => go(`/projects/${encodeURIComponent(name)}`),
   }));
+}
+
+function secretItem(secret: SecretEntry): PaletteItem {
+  switch (secret.id) {
+    case "42":
+      return {
+        label: secret.label,
+        kind: "secret",
+        run: ({ note }) => note("Don't panic. The answer is 42 — bring a towel."),
+      };
+    case "hire":
+      return {
+        label: secret.label,
+        kind: "secret",
+        run: ({ mail }) => mail(HIRE_HREF),
+      };
+    case "matrix":
+      return {
+        label: secret.label,
+        kind: "secret",
+        run: ({ close }) => {
+          close();
+          triggerMatrixRain();
+        },
+      };
+  }
 }
 
 function Highlighted({ text, positions }: { text: string; positions: number[] }) {
@@ -73,6 +123,7 @@ export function CommandPalette() {
   const [cursor, setCursor] = useState(0);
   const [base, setBase] = useState<PaletteItem[]>([]);
   const [projects, setProjects] = useState<PaletteItem[] | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const restoreFocus = useRef<HTMLElement | null>(null);
@@ -85,6 +136,7 @@ export function CommandPalette() {
       setBase(staticItems());
       setQuery("");
       setCursor(0);
+      setNote(null);
       setOpen(true);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -117,7 +169,12 @@ export function CommandPalette() {
     }
   }, [open, projects]);
 
-  const items = useMemo(() => [...base, ...(projects ?? [])], [base, projects]);
+  const secret = useMemo(() => secretForQuery(query), [query]);
+  const items = useMemo(() => {
+    const list = [...base, ...(projects ?? [])];
+    if (secret) list.push(secretItem(secret));
+    return list;
+  }, [base, projects, secret]);
   const results: Ranked<PaletteItem>[] = useMemo(
     () => rankByQuery(items, query, (item) => item.label),
     [items, query],
@@ -137,8 +194,22 @@ export function CommandPalette() {
   const runAt = (index: number) => {
     const pick = results[index]?.item;
     if (!pick) return;
-    close();
-    pick.run((to) => navigate({ to: to as never }));
+    pick.run({
+      go: (to) => {
+        close();
+        navigate({ to: to as never });
+      },
+      external: (href) => {
+        close();
+        window.open(href, "_blank", "noopener,noreferrer");
+      },
+      mail: (href) => {
+        close();
+        window.location.href = href;
+      },
+      note: (text) => setNote(text),
+      close,
+    });
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -176,7 +247,10 @@ export function CommandPalette() {
           <input
             ref={inputRef}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setNote(null);
+            }}
             onKeyDown={onKeyDown}
             placeholder="jump to…"
             aria-label="Search pages, projects and links"
@@ -196,6 +270,15 @@ export function CommandPalette() {
           <span className="h-px flex-1 bg-[rgba(255,255,255,0.08)]" />
           {projects?.length === 0 && <span className="text-fg-4">…</span>}
         </div>
+
+        {note && (
+          <p
+            role="status"
+            className="animate-fade-in border-y border-accent/15 bg-accent/[0.06] px-3 py-2 text-[11px] leading-relaxed text-accent/[0.9]"
+          >
+            {note}
+          </p>
+        )}
 
         <ul
           ref={listRef}

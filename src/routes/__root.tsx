@@ -14,6 +14,9 @@ import { SignOff } from "@/components/layout/SignOff";
 import { Navbar } from "@/components/layout/Navbar";
 import { SoundEffects } from "@/components/layout/SoundEffects";
 import { CommandPalette } from "@/features/palette/CommandPalette";
+import { EasterEggHost } from "@/features/easter-eggs/EasterEggHost";
+import { useEggFlag } from "@/features/easter-eggs/hooks";
+import { CAT_ICON } from "@/lib/easter-eggs";
 import { animateFavicon } from "@/lib/favicon";
 import { accentForPath, sectionAccentCss, type SectionSlug } from "@/lib/sections";
 import { notFoundHead } from "@/lib/page-head";
@@ -78,7 +81,8 @@ function RootComponent() {
     select: (matches) => matches.some((match) => match.status === "notFound"),
   });
   const accent = notFound ? "playground" : accentForPath(pathname);
-  const previousAccent = useRef<SectionSlug | null>(null);
+  const catMode = useEggFlag("cat-mode");
+  const previous = useRef<{ accent: SectionSlug; catMode: boolean } | null>(null);
   const ownSignOff = useMatches({
     select: (matches) => matches.some((match) => match.staticData?.ownSignOff),
   });
@@ -87,17 +91,21 @@ function RootComponent() {
     document.documentElement.dataset.accent = accent;
 
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/png"]');
-    const previous = previousAccent.current;
-    previousAccent.current = accent;
+    const prev = previous.current;
+    previous.current = { accent, catMode };
     if (!favicon) return;
 
-    if (!previous || previous === accent) {
+    if (catMode) {
+      favicon.href = CAT_ICON;
+      return;
+    }
+    if (!prev || prev.catMode || prev.accent === accent) {
       favicon.href = `/brand/favicon-${accent}.png`;
       return;
     }
 
-    animateFavicon(favicon, previous, accent);
-  }, [accent]);
+    animateFavicon(favicon, prev.accent, accent);
+  }, [accent, catMode]);
 
   return (
     <div className="flex min-h-screen flex-col" data-accent={accent}>
@@ -114,6 +122,7 @@ function RootComponent() {
         </div>
       )}
       <SoundEffects />
+      <EasterEggHost />
       <CommandPalette />
     </div>
   );
