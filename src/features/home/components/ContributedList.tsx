@@ -19,10 +19,7 @@ export function ContributedList() {
             >
               {item.name}
             </Link>
-            <span className="mono text-fg-3">
-              {" "}
-              {item.where} · {item.role}
-            </span>
+            <span className="mono text-fg-3"> · {item.role}</span>
             <br />
             {item.summary}
           </p>

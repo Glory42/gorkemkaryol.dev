@@ -11,11 +11,11 @@ export interface TechItem {
 
 export const hero = {
   roles: [profile.role, "linux enjoyer", "web developer"],
-  status: "Open to full-stack & freelance work",
+  status: "Open to full-time & freelance work",
 };
 
 export const introText =
-  "I build web apps end to end, all in TypeScript: React and Next.js on the front, NestJS or Bun with Postgres behind it. On my own I build and run Interis, and I'm now looking for a full-stack role.";
+  "I build web apps end to end, all in TypeScript: React and Next.js on the front, NestJS or Bun with Postgres behind it. I'm founding engineer at KaBooom, a live multiplayer quiz platform, and I build and run Interis on my own. Open to full-time and freelance work.";
 
 export interface NowItem {
   label: "building" | "looking" | "shipped";
@@ -24,8 +24,8 @@ export interface NowItem {
 }
 
 export const nowItems: NowItem[] = [
-  { label: "building", text: "Interis film & TV diary", href: "https://interis.gorkemkaryol.dev" },
-  { label: "looking", text: "open to full-stack roles", href: "mailto:me@gorkemkaryol.dev" },
+  { label: "building", text: "KaBooom quiz platform", href: "https://kabooom.live/" },
+  { label: "looking", text: "open to full-time roles", href: "mailto:me@gorkemkaryol.dev" },
   { label: "shipped", text: "RigCheck for Linux", href: "https://rigcheck.gorkemkaryol.dev" },
 ];
 

@@ -14,8 +14,8 @@ This is the source for my personal site. It's where I keep my projects, a runnin
 
 ## Pages
 
-- **Home** - a pinned `whoami` panel (role, status, links and a `now.txt` with what I'm building, reading and watching), the repos I've tagged `showcase` on GitHub, work I've contributed to, a one-line-per-job experience log and my setup
-- **Projects** - two columns: _featured_ is my own repos (anything I've tagged with the `featured` topic on GitHub), _contributed_ is a few manual entries plus my GitHub contribution activity. Opening a project renders its live GitHub README server-side, or a hand-written write-up for private work like Gathin.
+- **Home** - a pinned `whoami` panel (role, status, links and a `now.txt` with what I'm building, reading and watching), the repos I've tagged `showcase` on GitHub, a contributed-project highlight (currently KaBooom), a one-line-per-job experience log and my setup
+- **Projects** - two columns: _featured_ is my own repos (anything I've tagged with the `featured` topic on GitHub), _contributed_ is manual entries for company work (KaBooom, Gathin, Huddin) plus my GitHub contribution activity. Opening a project renders its live GitHub README server-side, or a hand-written write-up for private/company work like KaBooom and Gathin.
 - **Experience** - my work and community history, each company linked to its site
 - **Interests** - what I'm reading and have finished (from [Literal](https://literal.club)), the films and series I'm watching or have watched (from Interis, below), and a couple of favorite albums
 - **Playground** - a hidden sub-world linked from _Interests_ and discoverable through `⌘K`: `/playground` lists `/playground/games` (Snake, Flappy Bird, Tetris, Lost Packet), `/playground/space` (NASA picture of the day + near-Earth asteroids), `/playground/whoami` (what the Cloudflare edge sees), `/playground/sysinfo`, and `/playground/shell` (a small working prompt)
@@ -55,7 +55,7 @@ Projects are picked on GitHub, not in code. Add a repo topic and it shows up wit
 - `featured` - listed on `/projects`
 - `showcase` - listed on the home page
 
-Both lists are ordered by the last commit on each repo's default branch, and a repo's **Website** field becomes its "live" link. The topics themselves are never shown as tags. `/sitemap.xml` is built from the same data, so new projects are indexed without a deploy.
+Both lists are ordered by the last commit on each repo's default branch, and a repo's **Website** field becomes its "live" link. The topics themselves are never shown as tags. `/sitemap.xml` is built from the same data, so new projects are indexed without a deploy. `/llms.txt` is generated from that catalog plus the manual projects and experience timeline for a clean LLM-readable index.
 
 ## Environment
 

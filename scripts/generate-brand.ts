@@ -126,9 +126,9 @@ const html = `<!doctype html>
       <div class="prompt"><b>~$</b> whoami</div>
       <h1>Görkem Karyol</h1>
       <div class="role"><b>→</b>full-stack engineer</div>
-      <div class="meta">Istanbul, Türkiye&nbsp; · &nbsp;<span class="ok">open to full-stack &amp; freelance work</span></div>
-      <div class="lede">I build web apps end to end, in TypeScript. React and Next.js on the front, NestJS or Bun with Postgres behind it.</div>
-      <div class="list"><b>~$ ls ~/projects</b><em>interis</em> / <em>rigcheck</em> / <em>f1-intelligence</em></div>
+      <div class="meta">Istanbul, Türkiye&nbsp; · &nbsp;<span class="ok">open to full-time &amp; freelance work</span></div>
+      <div class="lede">Founding engineer at KaBooom. I build web apps end to end, in TypeScript: React and Next.js on the front, NestJS or Bun with Postgres behind it.</div>
+      <div class="list"><b>~$ ls ~/projects</b><em>kabooom</em> / <em>interis</em> / <em>rigcheck</em></div>
     </div>
     <div class="right">
       <div class="mark" aria-hidden="true"><span>GK</span><i></i></div>

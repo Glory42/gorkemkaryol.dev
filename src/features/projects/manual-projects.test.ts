@@ -11,6 +11,13 @@ describe("findManualProject", () => {
     expect(findManualProject("HUDDIN")?.name).toBe("Huddin");
   });
 
+  it("resolves KaBooom by name and carries its home contribution", () => {
+    const kaBooom = findManualProject("kabooom");
+    expect(kaBooom?.name).toBe("KaBooom");
+    expect(kaBooom?.live).toBe("https://kabooom.live/");
+    expect(kaBooom?.contribution?.role).toBe("founding engineer");
+  });
+
   it("returns undefined for an unknown slug", () => {
     expect(findManualProject("nope")).toBeUndefined();
   });

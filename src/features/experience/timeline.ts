@@ -11,6 +11,30 @@ export interface ExperienceItem {
 
 export const workExperiences: ExperienceItem[] = [
   {
+    role: "Founding Engineer",
+    company: "KaBooom",
+    url: "https://kabooom.live/",
+    date: "Dec 2026 – Present",
+    type: "founding",
+    description: [
+      "Own the backend and frontend architecture of KaBooom, a live multiplayer quiz platform: NestJS on Fastify with Drizzle and PostgreSQL, Redis-backed Socket.IO game loops, and a React 19 / Vite web app for Studio, host and player.",
+      "Built the real-time game loop around correctness guarantees: atomic join and PIN claiming, single game plane, presence tracking, idempotent result persistence, host-token recovery, and engagement/counter guards.",
+      "Structured the frontend around player/host phases, Studio screens, shared hooks, store slices, i18n namespaces, theme renderers and shared sound.",
+      "Built the quality and deploy tooling: socket contract invariants, property-based scoring and ranking tests, a mutation-testing baseline, sharded integration suites, type-aware lint, size gates, container hardening, backups/alerts runbooks and a room-event audit log.",
+    ],
+    impact: ["live multiplayer quiz", "NestJS + React architecture", "invitation-only beta"],
+    tags: [
+      "NestJS",
+      "Fastify",
+      "PostgreSQL",
+      "Redis",
+      "Socket.IO",
+      "React",
+      "TypeScript",
+      "Docker",
+    ],
+  },
+  {
     role: "Frontend Developer Intern",
     company: "Lodos.io",
     url: "https://lodos.io/",

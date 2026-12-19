@@ -1,4 +1,8 @@
 export const PROJECT_IMAGE_SIZES: Record<string, { width: number; height: number }> = {
+  "/projects/kabooom/create.webp": { width: 1440, height: 900 },
+  "/projects/kabooom/host.webp": { width: 1440, height: 900 },
+  "/projects/kabooom/lobby.webp": { width: 1440, height: 900 },
+  "/projects/kabooom/report.webp": { width: 1440, height: 900 },
   "/projects/gathin/landing-page.webp": { width: 1600, height: 1000 },
   "/projects/gathin/events.webp": { width: 1600, height: 1000 },
   "/projects/gathin/event-page.webp": { width: 1600, height: 1000 },

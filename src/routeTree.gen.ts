@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as ExperienceRouteImport } from './routes/experience'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as ProjectsRouteRouteImport } from './routes/projects/route'
@@ -31,6 +32,11 @@ import { Route as InterestsReadingRouteImport } from './routes/interests/reading
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExperienceRoute = ExperienceRouteImport.update({
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/projects': typeof ProjectsRouteRouteWithChildren
   '/$': typeof SplatRoute
   '/experience': typeof ExperienceRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/interests/reading': typeof InterestsReadingRoute
   '/interests/watching': typeof InterestsWatchingRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/experience': typeof ExperienceRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/interests/reading': typeof InterestsReadingRoute
   '/interests/watching': typeof InterestsWatchingRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/projects': typeof ProjectsRouteRouteWithChildren
   '/$': typeof SplatRoute
   '/experience': typeof ExperienceRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/interests/reading': typeof InterestsReadingRoute
   '/interests/watching': typeof InterestsWatchingRoute
@@ -186,6 +195,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/$'
     | '/experience'
+    | '/llms.txt'
     | '/sitemap.xml'
     | '/interests/reading'
     | '/interests/watching'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/experience'
+    | '/llms.txt'
     | '/sitemap.xml'
     | '/interests/reading'
     | '/interests/watching'
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/$'
     | '/experience'
+    | '/llms.txt'
     | '/sitemap.xml'
     | '/interests/reading'
     | '/interests/watching'
@@ -244,6 +256,7 @@ export interface RootRouteChildren {
   ProjectsRouteRoute: typeof ProjectsRouteRouteWithChildren
   SplatRoute: typeof SplatRoute
   ExperienceRoute: typeof ExperienceRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
@@ -254,6 +267,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/experience': {
@@ -437,6 +457,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectsRouteRoute: ProjectsRouteRouteWithChildren,
   SplatRoute: SplatRoute,
   ExperienceRoute: ExperienceRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
